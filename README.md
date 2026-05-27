@@ -1,64 +1,26 @@
-# Tfitter Project
+# Prisma Start Guide
 
-A Next.js + Prisma social app with authentication, tweets, likes, and profiles.
+Use these commands to start Prisma in this project.
 
-## Tech Stack
+## 1) Start the database
 
-- Next.js 14
-- TypeScript
-- Prisma
-- PostgreSQL
-- NextAuth
+docker compose up -d db
 
-## Prerequisites
+## 2) Run Prisma migrations
 
-- Node.js 20+
-- npm
-- PostgreSQL running locally (or remotely)
+npx prisma migrate dev
 
-## Setup
+## 3) Optional: open Prisma Studio
 
-1. Install dependencies:
+npx prisma studio
 
-   npm install
+## Important
 
-2. Create your environment file:
+- Do not use: npx prisma dev
+- Use: npx prisma migrate dev
 
-   cp .env.example .env
+## Database URL
 
-   If you do not have `.env.example`, create `.env` manually and set at least:
+Set this in .env:
 
-   DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/DB_NAME
-   NEXTAUTH_SECRET=replace-with-a-random-secret
-   NEXTAUTH_URL=http://localhost:3000
-
-3. Run Prisma migrations:
-
-   npx prisma migrate dev
-
-4. Start the app:
-
-   npm run dev
-
-5. Open:
-
-   http://localhost:3000
-
-## Useful Commands
-
-- npm run dev
-- npm run build
-- npm run start
-- npm run lint
-- npx prisma studio
-
-## Project Structure
-
-- app/: Next.js app router pages and API routes
-- lib/: auth, prisma client, rate limit, validations
-- prisma/: Prisma schema and migrations
-- types/: shared TypeScript declarations
-
-## Notes
-
-This repository no longer includes GitHub deployment configuration.
+DATABASE_URL="postgresql://tfitter:tfitter@localhost:5432/tfitter"

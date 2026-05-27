@@ -1,11 +1,30 @@
 services:
-  app:
-    build: .
-    container_name: ${APP_ID}
+  db:
+    image: postgres:16-alpine
+    container_name: tfitter_db
     restart: unless-stopped
     environment:
-      PORT: 3000
-      APP_NAME: ${APP_ID}
+      POSTGRES_USER: tfitter
+      POSTGRES_PASSWORD: tfitter
+      POSTGRES_DB: tfitter
     ports:
-      - "${APP_PORT}:3000"
-    mem_limit: 256m
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  app:
+    build: .
+    container_name: tfitter_app
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DATABASE_URL: postgresql://tfitter:tfitter@db:5432/tfitter
+      NEXTAUTH_SECRET: gK7V18fHQRmpO2np/IbzJOXzUj/VJdUXF3mfchvTiNE=
+      NEXTAUTH_URL: http://localhost:3000
+      PORT: 3000
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

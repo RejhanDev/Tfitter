@@ -1,31 +1,33 @@
 {
-  "name": "tfitterproject",
+  "name": "tfitter",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "lint": "next lint",
+    "postinstall": "prisma generate"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/gbssg-russo/app12.git"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/gbssg-russo/app12/issues"
-  },
-  "homepage": "https://github.com/gbssg-russo/app12#readme",
   "dependencies": {
-    "@prisma/client": "^7.8.0",
-    "bcryptjs": "^3.0.3",
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^2.4.3",
+    "next": "^14.2.15",
     "next-auth": "^4.24.14",
-    "prisma": "^7.8.0",
-    "zod": "^4.4.3"
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@types/bcryptjs": "^2.4.6"
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20.16.11",
+    "@types/react": "^18.3.11",
+    "@types/react-dom": "^18.3.0",
+    "prisma": "^5.22.0",
+    "typescript": "^5.6.3"
   }
 }

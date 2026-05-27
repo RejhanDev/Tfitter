@@ -562,6 +562,62 @@ To use this template:
 
 ---
 
+# Lokale Entwicklung (tfitter)
+
+Damit die App lokal läuft, wird eine PostgreSQL-Datenbank benötigt. Die einfachste Methode ist Docker über OrbStack.
+
+## Schritt 1: OrbStack starten
+
+Öffne OrbStack aus dem Ordner `/Applications/OrbStack.app` und warte, bis Docker verfügbar ist.
+
+Du kannst das im Terminal prüfen:
+
+```bash
+docker ps
+```
+
+## Schritt 2: PostgreSQL-Container starten
+
+```bash
+docker run -d \
+  --name tfitter-postgres \
+  -p 5432:5432 \
+  -e POSTGRES_PASSWORD=postgres \
+  -e POSTGRES_USER=postgres \
+  -e POSTGRES_DB=tfitter \
+  postgres:16
+```
+
+## Schritt 3: `.env`-Datei anpassen
+
+Öffne die Datei `.env` im Projektordner und ersetze die `DATABASE_URL` mit:
+
+```env
+DATABASE_URL="postgresql://postgres:postgres@localhost:5432/tfitter"
+```
+
+## Schritt 4: Datenbankschema anlegen
+
+```bash
+npx prisma migrate deploy
+```
+
+Falls noch keine Migrationen vorhanden sind:
+
+```bash
+npx prisma db push
+```
+
+## Schritt 5: App starten
+
+```bash
+npm run dev
+```
+
+Die App ist danach unter `http://localhost:3000` erreichbar und der Login funktioniert.
+
+---
+
 # Need help?
 
 If you are stuck, provide:

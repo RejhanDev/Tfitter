@@ -6,8 +6,10 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "next lint",
-    "postinstall": "prisma generate"
+    "lint": "next lint"
+  },
+  "prisma": {
+    "schema": "prisma/schema.prisma"
   },
   "repository": {
     "type": "git",

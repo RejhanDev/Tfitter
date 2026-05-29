@@ -1,6 +1,9 @@
 {
-  "/login/page": "app/login/page.js",
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
   "/feed/page": "app/feed/page.js",
-  "/register/page": "app/register/page.js",
-  "/profile/[username]/page": "app/profile/[username]/page.js"
+  "/profile/[username]/page": "app/profile/[username]/page.js",
+  "/api/likes/[tweetId]/route": "app/api/likes/[tweetId]/route.js",
+  "/api/tweets/route": "app/api/tweets/route.js",
+  "/api/tweets/[id]/route": "app/api/tweets/[id]/route.js",
+  "/login/page": "app/login/page.js"
 }

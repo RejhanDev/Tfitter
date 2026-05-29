@@ -12,158 +12,89 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const styles = {
-    page: {
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: '1.5rem',
-      background:
-        'radial-gradient(circle at top, rgba(14, 165, 233, 0.12), transparent 45%), #f8fafc',
-    } as const,
-    card: {
-      width: '100%',
-      maxWidth: 440,
-      background: '#ffffff',
-      border: '1px solid #e2e8f0',
-      borderRadius: 14,
-      padding: '1.5rem',
-      boxShadow: '0 10px 30px rgba(15, 23, 42, 0.08)',
-    } as const,
-    title: {
-      margin: 0,
-      color: '#0f172a',
-      fontSize: '1.8rem',
-      lineHeight: 1.2,
-      fontWeight: 700,
-    } as const,
-    subtitle: {
-      margin: '0.4rem 0 1.25rem',
-      color: '#475569',
-      fontSize: '0.98rem',
-      lineHeight: 1.4,
-    } as const,
-    field: {
-      marginBottom: '1rem',
-    } as const,
-    label: {
-      display: 'block',
-      marginBottom: '0.35rem',
-      color: '#1e293b',
-      fontWeight: 600,
-      fontSize: '0.92rem',
-    } as const,
-    input: {
-      width: '100%',
-      border: '1px solid #cbd5e1',
-      borderRadius: 10,
-      padding: '0.7rem 0.8rem',
-      fontSize: '1rem',
-      color: '#0f172a',
-      background: '#ffffff',
-      outline: 'none',
-    } as const,
-    button: {
-      width: '100%',
-      marginTop: '0.35rem',
-      padding: '0.72rem 0.9rem',
-      borderRadius: 10,
-      border: 'none',
-      background: '#0369a1',
-      color: '#ffffff',
-      fontSize: '0.98rem',
-      fontWeight: 700,
-      cursor: 'pointer',
-    } as const,
-    buttonDisabled: {
-      opacity: 0.75,
-      cursor: 'not-allowed',
-    } as const,
-    error: {
-      color: '#b91c1c',
-      marginTop: '0.9rem',
-      marginBottom: 0,
-      background: '#fef2f2',
-      border: '1px solid #fecaca',
-      borderRadius: 8,
-      padding: '0.6rem 0.7rem',
-      fontSize: '0.92rem',
-    } as const,
-    footer: {
-      marginTop: '1rem',
-      color: '#334155',
-      fontSize: '0.94rem',
-    } as const,
-  };
-
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    const result = await signIn('credentials', {
-      email,
-      password,
-      redirect: false,
-    });
-
+    const result = await signIn('credentials', { email, password, redirect: false });
     setLoading(false);
 
     if (result?.error) {
-      setError('Email oder Passwort falsch');
+      setError('E-Mail oder Passwort falsch. Bitte erneut versuchen.');
     } else {
       router.push('/feed');
     }
   }
 
   return (
-    <div style={styles.page}>
-      <div style={styles.card}>
-        <h1 style={styles.title}>Login</h1>
-        <p style={styles.subtitle}>Melde dich mit deiner E-Mail und deinem Passwort an.</p>
-        <form onSubmit={handleSubmit}>
-          <div style={styles.field}>
-            <label htmlFor="email" style={styles.label}>
-              Email
-            </label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={styles.input}
-          />
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-brand">
+          <div className="auth-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.643 4.937c-.835.37-1.732.62-2.675.733a4.67 4.67 0 0 0 2.048-2.578 9.3 9.3 0 0 1-2.958 1.13 4.66 4.66 0 0 0-7.938 4.25 13.229 13.229 0 0 1-9.602-4.868c-.4.69-.63 1.49-.63 2.342A4.66 4.66 0 0 0 3.96 9.824a4.647 4.647 0 0 1-2.11-.583v.06a4.66 4.66 0 0 0 3.737 4.568 4.692 4.692 0 0 1-2.104.08 4.661 4.661 0 0 0 4.352 3.234 9.348 9.348 0 0 1-5.786 1.995 9.5 9.5 0 0 1-1.112-.065 13.175 13.175 0 0 0 7.14 2.093c8.57 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602a9.47 9.47 0 0 0 2.323-2.41z" />
+            </svg>
           </div>
-          <div style={styles.field}>
-            <label htmlFor="password" style={styles.label}>
-              Passwort
-            </label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={styles.input}
-          />
+          <span className="auth-brand-name">Tfitter</span>
+        </div>
+
+        <h1 className="auth-title">Willkommen zurück</h1>
+        <p className="auth-subtitle">Melde dich mit deiner E-Mail und deinem Passwort an.</p>
+
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="form-field">
+            <label htmlFor="email" className="form-label">E-Mail</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              className="form-input"
+              placeholder="deine@email.de"
+            />
           </div>
-          <button
-            type="submit"
-            disabled={loading}
-            style={loading ? { ...styles.button, ...styles.buttonDisabled } : styles.button}
-          >
-            {loading ? 'Wird angemeldet...' : 'Anmelden'}
+
+          <div className="form-field">
+            <label htmlFor="password" className="form-label">Passwort</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              className="form-input"
+              placeholder="••••••••"
+            />
+          </div>
+
+          <button type="submit" disabled={loading} className="btn-submit">
+            {loading ? (
+              <>
+                <span className="btn-submit-spinner" aria-hidden="true" />
+                Wird angemeldet…
+              </>
+            ) : (
+              'Anmelden'
+            )}
           </button>
         </form>
+
         {error && (
-          <p style={styles.error} role="alert">
+          <div className="form-error" role="alert">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+            </svg>
             {error}
-          </p>
+          </div>
         )}
-        <p style={styles.footer}>
-          Noch kein Konto? <Link href="/register">Registrieren</Link>
+
+        <p className="auth-footer">
+          Noch kein Konto?{' '}
+          <Link href="/register">Jetzt registrieren</Link>
         </p>
       </div>
     </div>

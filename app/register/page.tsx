@@ -18,7 +18,7 @@ export default function RegisterPage() {
     setError('');
 
     if (password !== passwordConfirm) {
-      setError('Passwörter stimmen nicht überein');
+      setError('Passwörter stimmen nicht überein.');
       return;
     }
 
@@ -37,89 +37,124 @@ export default function RegisterPage() {
 
       const data = await res.json();
       if (res.status === 409) {
-        setError(data.error ?? 'Email oder Username bereits vergeben');
+        setError(data.error ?? 'E-Mail oder Benutzername bereits vergeben.');
       } else if (res.status === 400) {
-        const flat = data.error;
-        const firstField = flat?.fieldErrors
-          ? Object.values(flat.fieldErrors).flat()[0]
+        const firstField = data.error?.fieldErrors
+          ? (Object.values(data.error.fieldErrors).flat()[0] as string)
           : null;
-        setError(
-          (firstField as string) ?? 'Bitte Eingaben prüfen (min. 8 Zeichen, 1 Großbuchstabe, 1 Zahl)'
-        );
+        setError(firstField ?? 'Bitte Eingaben prüfen (min. 8 Zeichen, 1 Großbuchstabe, 1 Zahl).');
       } else {
-        setError('Unbekannter Fehler');
+        setError('Unbekannter Fehler. Bitte später erneut versuchen.');
       }
     } catch {
-      setError('Netzwerkfehler');
+      setError('Netzwerkfehler. Bitte Verbindung prüfen.');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: '2rem auto', padding: '1rem' }}>
-      <h1>Registrieren</h1>
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '1rem' }}>
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={{ width: '100%', padding: '0.5rem' }}
-          />
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-brand">
+          <div className="auth-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <path d="M23.643 4.937c-.835.37-1.732.62-2.675.733a4.67 4.67 0 0 0 2.048-2.578 9.3 9.3 0 0 1-2.958 1.13 4.66 4.66 0 0 0-7.938 4.25 13.229 13.229 0 0 1-9.602-4.868c-.4.69-.63 1.49-.63 2.342A4.66 4.66 0 0 0 3.96 9.824a4.647 4.647 0 0 1-2.11-.583v.06a4.66 4.66 0 0 0 3.737 4.568 4.692 4.692 0 0 1-2.104.08 4.661 4.661 0 0 0 4.352 3.234 9.348 9.348 0 0 1-5.786 1.995 9.5 9.5 0 0 1-1.112-.065 13.175 13.175 0 0 0 7.14 2.093c8.57 0 13.255-7.098 13.255-13.254 0-.2-.005-.402-.014-.602a9.47 9.47 0 0 0 2.323-2.41z" />
+            </svg>
+          </div>
+          <span className="auth-brand-name">Tfitter</span>
         </div>
-        <div style={{ marginBottom: '1rem' }}>
-          <label htmlFor="username">Username</label>
-          <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            required
-            minLength={3}
-            maxLength={20}
-            style={{ width: '100%', padding: '0.5rem' }}
-          />
-        </div>
-        <div style={{ marginBottom: '1rem' }}>
-          <label htmlFor="password">Passwort</label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={8}
-            style={{ width: '100%', padding: '0.5rem' }}
-          />
-        </div>
-        <div style={{ marginBottom: '1rem' }}>
-          <label htmlFor="passwordConfirm">Passwort bestätigen</label>
-          <input
-            id="passwordConfirm"
-            type="password"
-            value={passwordConfirm}
-            onChange={(e) => setPasswordConfirm(e.target.value)}
-            required
-            minLength={8}
-            style={{ width: '100%', padding: '0.5rem' }}
-          />
-        </div>
-        <button type="submit" disabled={loading} style={{ width: '100%', padding: '0.5rem' }}>
-          {loading ? 'Wird angelegt...' : 'Account erstellen'}
-        </button>
-      </form>
-      {error && (
-        <p style={{ color: 'red', marginTop: '1rem' }} role="alert">
-          {error}
+
+        <h1 className="auth-title">Account erstellen</h1>
+        <p className="auth-subtitle">Werde Teil von Tfitter – kostenlos und sicher.</p>
+
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="form-field">
+            <label htmlFor="email" className="form-label">E-Mail</label>
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              className="form-input"
+              placeholder="deine@email.de"
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="username" className="form-label">Benutzername</label>
+            <input
+              id="username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              minLength={3}
+              maxLength={20}
+              autoComplete="username"
+              className="form-input"
+              placeholder="max_mustermann"
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="password" className="form-label">Passwort</label>
+            <input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              className="form-input"
+              placeholder="Min. 8 Zeichen, 1 Großbuchstabe, 1 Zahl"
+            />
+          </div>
+
+          <div className="form-field">
+            <label htmlFor="passwordConfirm" className="form-label">Passwort bestätigen</label>
+            <input
+              id="passwordConfirm"
+              type="password"
+              value={passwordConfirm}
+              onChange={(e) => setPasswordConfirm(e.target.value)}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              className="form-input"
+              placeholder="Passwort wiederholen"
+            />
+          </div>
+
+          <button type="submit" disabled={loading} className="btn-submit">
+            {loading ? (
+              <>
+                <span className="btn-submit-spinner" aria-hidden="true" />
+                Wird erstellt…
+              </>
+            ) : (
+              'Account erstellen'
+            )}
+          </button>
+        </form>
+
+        {error && (
+          <div className="form-error" role="alert">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+            </svg>
+            {error}
+          </div>
+        )}
+
+        <p className="auth-footer">
+          Bereits ein Konto?{' '}
+          <Link href="/login">Anmelden</Link>
         </p>
-      )}
-      <p style={{ marginTop: '1rem' }}>
-        Bereits ein Konto? <Link href="/login">Login</Link>
-      </p>
+      </div>
     </div>
   );
 }

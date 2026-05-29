@@ -580,6 +580,9 @@ textarea, input { font-family: inherit; }
   color: var(--like);
   background: var(--like-bg);
 }
+.btn-like-active {
+  color: var(--like);
+}
 .btn-like svg {
   width: 18px;
   height: 18px;

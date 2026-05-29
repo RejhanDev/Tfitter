@@ -1,0 +1,68 @@
+import crypto from 'crypto';
+import { prisma } from './prisma';
+
+function generateToken(): string {
+  return crypto.randomBytes(32).toString('hex');
+}
+
+// ── Email Verification ────────────────────────────────────────────────────────
+
+export async function createEmailVerificationToken(userId: string): Promise<string> {
+  await prisma.emailVerificationToken.deleteMany({ where: { userId } });
+  const token = generateToken();
+  await prisma.emailVerificationToken.create({
+    data: { userId, token, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+  });
+  return token;
+}
+
+/** Validates token, deletes it (single-use), returns userId or null. */
+export async function verifyEmailVerificationToken(token: string): Promise<string | null> {
+  const record = await prisma.emailVerificationToken.findUnique({ where: { token } });
+  if (!record) return null;
+  await prisma.emailVerificationToken.delete({ where: { token } });
+  if (record.expiresAt < new Date()) return null;
+  return record.userId;
+}
+
+// ── Password Reset ────────────────────────────────────────────────────────────
+
+export async function createPasswordResetToken(userId: string): Promise<string> {
+  await prisma.passwordResetToken.deleteMany({ where: { userId } });
+  const token = generateToken();
+  await prisma.passwordResetToken.create({
+    data: { userId, token, expiresAt: new Date(Date.now() + 60 * 60 * 1000) },
+  });
+  return token;
+}
+
+/** Validates token, deletes it (single-use), returns userId or null. */
+export async function verifyPasswordResetToken(token: string): Promise<string | null> {
+  const record = await prisma.passwordResetToken.findUnique({ where: { token } });
+  if (!record) return null;
+  await prisma.passwordResetToken.delete({ where: { token } });
+  if (record.expiresAt < new Date()) return null;
+  return record.userId;
+}
+
+// ── Email Change ──────────────────────────────────────────────────────────────
+
+export async function createEmailChangeToken(userId: string, newEmail: string): Promise<string> {
+  await prisma.emailChangeToken.deleteMany({ where: { userId } });
+  const token = generateToken();
+  await prisma.emailChangeToken.create({
+    data: { userId, newEmail, token, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) },
+  });
+  return token;
+}
+
+/** Validates token, deletes it (single-use), returns payload or null. */
+export async function verifyEmailChangeToken(
+  token: string
+): Promise<{ userId: string; newEmail: string } | null> {
+  const record = await prisma.emailChangeToken.findUnique({ where: { token } });
+  if (!record) return null;
+  await prisma.emailChangeToken.delete({ where: { token } });
+  if (record.expiresAt < new Date()) return null;
+  return { userId: record.userId, newEmail: record.newEmail };
+}

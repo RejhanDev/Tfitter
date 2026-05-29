@@ -3,6 +3,8 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
 import { registerSchema } from '@/lib/validations';
 import { rateLimit } from '@/lib/rateLimit';
+import { createEmailVerificationToken } from '@/lib/tokens';
+import { sendVerificationEmail } from '@/lib/email';
 
 export async function POST(req: NextRequest) {
   // OWASP A07: Brute-Force Schutz – max. 5 Registrierungen pro IP pro Minute
@@ -33,6 +35,11 @@ export async function POST(req: NextRequest) {
   const user = await prisma.user.create({
     data: { email, username, passwordHash },
   });
+
+  // Send verification email (non-blocking — don't fail registration if email fails)
+  createEmailVerificationToken(user.id)
+    .then((token) => sendVerificationEmail(email, token, username))
+    .catch(() => {});
 
   return NextResponse.json(
     { id: user.id, email: user.email, username: user.username },

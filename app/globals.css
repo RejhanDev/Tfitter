@@ -778,6 +778,11 @@ textarea, input { font-family: inherit; }
   color: var(--error);
   border-color: var(--error);
 }
+.btn-follow-on-danger {
+  background: var(--delete-bg);
+  color: var(--error) !important;
+  border-color: var(--error) !important;
+}
 .btn-follow:disabled { opacity: 0.5; cursor: not-allowed; }
 
 /* ===== AVATAR COLORS ===== */

@@ -54,6 +54,17 @@ export default async function ProfilePage({
   const isOwnProfile = session?.user?.id === user.id;
   const av = avatarClass(user.username);
 
+  const isFollowing = session?.user?.id
+    ? !!(await prisma.follow.findUnique({
+        where: {
+          followerId_followingId: {
+            followerId: session.user.id,
+            followingId: user.id,
+          },
+        },
+      }))
+    : false;
+
   return (
     <div className="profile-outer">
       <div className="profile-page">
@@ -88,7 +99,7 @@ export default async function ProfilePage({
               {initials(user.displayName, user.username)}
             </div>
             {!isOwnProfile && session?.user?.id && (
-              <FollowButton targetUserId={user.id} />
+              <FollowButton targetUserId={user.id} initialFollowing={isFollowing} />
             )}
           </div>
 

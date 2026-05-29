@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyEmailChangeToken } from '@/lib/tokens';
+import { env } from '@/lib/env';
 
-const BASE_URL = process.env.NEXTAUTH_URL ?? 'http://localhost:3000';
+const BASE_URL = env.NEXTAUTH_URL;
 
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get('token');

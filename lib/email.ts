@@ -1,12 +1,12 @@
-import { Resend } from 'resend';
+import { resend } from './resend';
+import { env } from './env';
 import VerifyEmail from '@/emails/VerifyEmail';
 import ResetPassword from '@/emails/ResetPassword';
 import PasswordChanged from '@/emails/PasswordChanged';
 import EmailChangeConfirm from '@/emails/EmailChangeConfirm';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-const FROM = process.env.EMAIL_FROM ?? 'Tfitter <noreply@tfitter.app>';
-const BASE_URL = process.env.NEXTAUTH_URL ?? 'http://localhost:3000';
+const FROM = env.EMAIL_FROM;
+const BASE_URL = env.NEXTAUTH_URL;
 
 export async function sendVerificationEmail(to: string, token: string, username?: string) {
   const url = `${BASE_URL}/api/auth/verify-email?token=${token}`;

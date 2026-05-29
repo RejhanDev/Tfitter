@@ -5,14 +5,12 @@ import { prisma } from '@/lib/prisma';
 import { rateLimit } from '@/lib/rateLimit';
 import { verifyPasswordResetToken } from '@/lib/tokens';
 import { sendPasswordChangedEmail } from '@/lib/email';
+import { isPasswordPwned } from '@/lib/password';
+import { passwordSchema } from '@/lib/validations';
 
 const schema = z.object({
   token: z.string().min(1),
-  password: z
-    .string()
-    .min(8, 'Min. 8 Zeichen')
-    .regex(/[A-Z]/, 'Mind. 1 Grossbuchstabe')
-    .regex(/[0-9]/, 'Mind. 1 Zahl'),
+  password: passwordSchema,
 });
 
 export async function POST(req: NextRequest) {
@@ -28,6 +26,15 @@ export async function POST(req: NextRequest) {
   }
 
   const { token, password } = result.data;
+
+  const pwned = await isPasswordPwned(password);
+  if (pwned) {
+    return NextResponse.json(
+      { error: 'Dieses Passwort wurde in bekannten Datenlecks gefunden. Bitte wähle ein anderes.' },
+      { status: 400 }
+    );
+  }
+
   const userId = await verifyPasswordResetToken(token);
 
   if (!userId) {

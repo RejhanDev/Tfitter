@@ -1,4 +1,13 @@
 import { z } from 'zod';
+import { PASSWORD_MIN_LENGTH } from '@/lib/password';
+
+export const passwordSchema = z
+  .string()
+  .min(PASSWORD_MIN_LENGTH, `Min. ${PASSWORD_MIN_LENGTH} Zeichen`)
+  .regex(/[A-Z]/, 'Mind. 1 Grossbuchstabe')
+  .regex(/[a-z]/, 'Mind. 1 Kleinbuchstabe')
+  .regex(/[0-9]/, 'Mind. 1 Zahl')
+  .regex(/[^A-Za-z0-9]/, 'Mind. 1 Sonderzeichen');
 
 export const registerSchema = z.object({
   email: z.string().email('Ungültige Email'),
@@ -7,11 +16,7 @@ export const registerSchema = z.object({
     .min(3, 'Min. 3 Zeichen')
     .max(20, 'Max. 20 Zeichen')
     .regex(/^[a-zA-Z0-9_]+$/, 'Nur Buchstaben, Zahlen und _'),
-  password: z
-    .string()
-    .min(8, 'Min. 8 Zeichen')
-    .regex(/[A-Z]/, 'Mind. 1 Grossbuchstabe')
-    .regex(/[0-9]/, 'Mind. 1 Zahl'),
+  password: passwordSchema,
 });
 
 export const loginSchema = z.object({

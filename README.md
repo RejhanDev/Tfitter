@@ -1,26 +1,29 @@
-# Prisma Start Guide
+# Tfitter
 
-Use these commands to start Prisma in this project.
+Ein Twitter-Klon mit Fokus auf Applikationssicherheit – erstellt im Rahmen des Moduls M183 an der GBS St. Gallen.
 
-## 1) Start the database
+## Live-App
 
-docker compose up -d db
+**[https://tfitter-production.up.railway.app](https://tfitter-production.up.railway.app)**
 
-## 2) Run Prisma migrations
+## Benutzung
 
-npx prisma migrate dev
+1. **Registrieren** – Account erstellen unter `/register`
+2. **Einloggen** – unter `/login`
+3. **Tfeet schreiben** – im Feed einen Beitrag verfassen (max. 280 Zeichen)
+4. **Liken** – Tfeets anderer Nutzer liken und entliken
+5. **Folgen** – Nutzerprofile besuchen und folgen/entfolgen
+6. **Profil** – eigene Tfeets und Statistiken einsehen
 
-## 3) Optional: open Prisma Studio
+## Lokale Entwicklung
 
-npx prisma studio
+```bash
+# Datenbank und App starten
+docker compose up --build
 
-## Important
+# App läuft auf http://localhost:3000
+```
 
-- Do not use: npx prisma dev
-- Use: npx prisma migrate dev
+## Dokumentation
 
-## Database URL
-
-Set this in .env:
-
-DATABASE_URL="postgresql://tfitter:tfitter@localhost:5432/tfitter"
+Die vollständige Projektdokumentation (Konzept, Tech Stack, OWASP-Sicherheitsmassnahmen) befindet sich unter [`doc/dokumentation.md`](doc/dokumentation.md).

@@ -20,12 +20,17 @@ export async function sendVerificationEmail(to: string, token: string, username?
 
 export async function sendPasswordResetEmail(to: string, token: string, username: string) {
   const url = `${BASE_URL}/reset-password?token=${token}`;
-  await resend.emails.send({
+  const { data, error } = await resend.emails.send({
     from: FROM,
     to,
     subject: 'Passwort zurücksetzen – Tfitter',
     react: ResetPassword({ resetUrl: url, username }),
   });
+  if (error) {
+    console.error('[sendPasswordResetEmail] Resend error:', error);
+    throw new Error(`Failed to send password reset email: ${error.message}`);
+  }
+  console.log('[sendPasswordResetEmail] Email sent successfully, id:', data?.id);
 }
 
 export async function sendPasswordChangedEmail(to: string, username: string) {

@@ -58,7 +58,12 @@ export default function LoginPage() {
           </div>
 
           <div className="form-field">
-            <label htmlFor="password" className="form-label">Passwort</label>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
+              <label htmlFor="password" className="form-label" style={{ margin: 0 }}>Passwort</label>
+              <Link href="/forgot-password" style={{ fontSize: '0.8rem', color: 'var(--accent)' }}>
+                Passwort vergessen?
+              </Link>
+            </div>
             <input
               id="password"
               type="password"

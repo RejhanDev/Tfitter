@@ -25,12 +25,19 @@ export async function POST(req: NextRequest) {
     select: { id: true, username: true },
   });
 
-  if (!user) {
-    return NextResponse.json({ error: 'Kein Konto mit dieser E-Mail-Adresse gefunden.' }, { status: 404 });
+  // Always respond with success to prevent email enumeration (OWASP A01)
+  if (user) {
+    try {
+      const token = await createPasswordResetToken(user.id);
+      await sendPasswordResetEmail(email, token, user.username);
+    } catch (err) {
+      console.error('[request-password-reset] Failed to send password reset email:', err);
+      return NextResponse.json(
+        { error: 'E-Mail konnte nicht gesendet werden. Bitte versuche es später erneut.' },
+        { status: 500 }
+      );
+    }
   }
 
-  const token = await createPasswordResetToken(user.id);
-  await sendPasswordResetEmail(email, token, user.username).catch(() => {});
-
-  return NextResponse.json({ message: 'Ein Link zum Zurücksetzen wurde gesendet.' });
+  return NextResponse.json({ message: 'Falls die E-Mail existiert, wurde ein Link gesendet.' });
 }

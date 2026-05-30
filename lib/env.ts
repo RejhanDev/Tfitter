@@ -2,6 +2,9 @@ import { createEnv } from '@t3-oss/env-nextjs';
 import { z } from 'zod';
 
 export const env = createEnv({
+  // Skip validation during `next build` — env vars are not available in the
+  // Docker build context. They will be present (and validated) at runtime.
+  skipValidation: process.env.NEXT_PHASE === 'phase-production-build',
   server: {
     DATABASE_URL: z.string().url(),
     RESEND_API_KEY: z.string().min(1),

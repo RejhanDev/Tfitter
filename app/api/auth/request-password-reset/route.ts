@@ -25,11 +25,12 @@ export async function POST(req: NextRequest) {
     select: { id: true, username: true },
   });
 
-  // Always respond with success to prevent email enumeration (OWASP A01)
-  if (user) {
-    const token = await createPasswordResetToken(user.id);
-    await sendPasswordResetEmail(email, token, user.username).catch(() => {});
+  if (!user) {
+    return NextResponse.json({ error: 'Kein Konto mit dieser E-Mail-Adresse gefunden.' }, { status: 404 });
   }
 
-  return NextResponse.json({ message: 'Falls die E-Mail existiert, wurde ein Link gesendet.' });
+  const token = await createPasswordResetToken(user.id);
+  await sendPasswordResetEmail(email, token, user.username).catch(() => {});
+
+  return NextResponse.json({ message: 'Ein Link zum Zurücksetzen wurde gesendet.' });
 }

@@ -26,7 +26,9 @@ export default function ForgotPasswordPage() {
         return;
       }
 
-      if (res.status === 429) {
+      if (res.status === 404) {
+        setError('Kein Konto mit dieser E-Mail-Adresse gefunden.');
+      } else if (res.status === 429) {
         setError('Zu viele Anfragen. Bitte warte einen Moment.');
       } else {
         setError('Ein unbekannter Fehler ist aufgetreten. Bitte später erneut versuchen.');

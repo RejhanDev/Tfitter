@@ -8,21 +8,23 @@ generator client {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  email         String    @unique
-  username      String    @unique
-  passwordHash  String
-  displayName   String?
-  bio           String?
-  createdAt     DateTime  @default(now())
-  emailVerified DateTime?
-  tweets        Tweet[]
-  likes         Like[]
-  followers     Follow[]               @relation("following")
-  following     Follow[]               @relation("follower")
+  id                String    @id @default(cuid())
+  email             String    @unique
+  username          String    @unique
+  passwordHash      String
+  displayName       String?
+  bio               String?
+  createdAt         DateTime  @default(now())
+  emailVerified     DateTime?
+  twoFactorEnabled  Boolean   @default(false)
+  tweets            Tweet[]
+  likes             Like[]
+  followers         Follow[]               @relation("following")
+  following         Follow[]               @relation("follower")
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
   emailChangeTokens       EmailChangeToken[]
+  twoFactorCodes    TwoFactorCode[]
 }
 
 model Tweet {
@@ -80,4 +82,15 @@ model EmailChangeToken {
   expiresAt DateTime
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TwoFactorCode {
+  id        String   @id @default(cuid())
+  userId    String
+  codeHash  String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

@@ -5,6 +5,7 @@ import VerifyEmail from '@/emails/VerifyEmail';
 import ResetPassword from '@/emails/ResetPassword';
 import PasswordChanged from '@/emails/PasswordChanged';
 import EmailChangeConfirm from '@/emails/EmailChangeConfirm';
+import TwoFactorCode from '@/emails/TwoFactorCode';
 
 const FROM = env.EMAIL_FROM;
 const BASE_URL = env.NEXTAUTH_URL;
@@ -62,6 +63,21 @@ export async function sendPasswordChangedEmail(to: string, username: string) {
     throw new Error(`Failed to send password changed email: ${getErrorMessage(error)}`);
   }
   console.log('[sendPasswordChangedEmail] Email sent successfully, id:', data?.id);
+}
+
+export async function sendTwoFactorCodeEmail(to: string, code: string, username?: string) {
+  const html = await render(TwoFactorCode({ code, username }));
+  const { data, error } = await resend.emails.send({
+    from: FROM,
+    to,
+    subject: `${code} ist dein Tfitter Sicherheitscode`,
+    html,
+  });
+  if (error) {
+    console.error('[sendTwoFactorCodeEmail] Resend error:', error);
+    throw new Error(`Failed to send 2FA code email: ${getErrorMessage(error)}`);
+  }
+  console.log('[sendTwoFactorCodeEmail] Email sent successfully, id:', data?.id);
 }
 
 export async function sendEmailChangeConfirmEmail(

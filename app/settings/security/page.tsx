@@ -1,9 +1,21 @@
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
 import { ChangePasswordForm } from './ChangePasswordForm';
 import { ChangeEmailForm } from './ChangeEmailForm';
+import { TwoFactorForm } from './TwoFactorForm';
 
 export const metadata = { title: 'Sicherheit · Einstellungen · Tfitter' };
 
-export default function SecuritySettingsPage() {
+export default async function SecuritySettingsPage() {
+  const session = await getServerSession(authOptions);
+  const user = session?.user?.id
+    ? await prisma.user.findUnique({
+        where: { id: session.user.id },
+        select: { twoFactorEnabled: true },
+      })
+    : null;
+
   return (
     <div className="settings-section">
       <div className="settings-section-header">
@@ -21,6 +33,11 @@ export default function SecuritySettingsPage() {
       <div className="settings-group">
         <p className="settings-group-label">Passwort</p>
         <ChangePasswordForm />
+      </div>
+
+      <div className="settings-group">
+        <p className="settings-group-label">Zwei-Faktor-Authentifizierung</p>
+        <TwoFactorForm initialEnabled={user?.twoFactorEnabled ?? false} />
       </div>
 
       <div className="settings-group">

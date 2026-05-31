@@ -1,19 +1,24 @@
 'use client';
 
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, useRef, KeyboardEvent } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
+type Step = 'credentials' | 'twoFactor';
+
 export default function LoginPage() {
   const router = useRouter();
+  const [step, setStep] = useState<Step>('credentials');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [twoFactorCode, setTwoFactorCode] = useState('');
   const [error, setError] = useState('');
   const [unverified, setUnverified] = useState(false);
   const [loading, setLoading] = useState(false);
+  const codeInputRef = useRef<HTMLInputElement>(null);
 
-  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleCredentialsSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
     setUnverified(false);
@@ -24,11 +29,62 @@ export default function LoginPage() {
 
     if (result?.error === 'EMAIL_NOT_VERIFIED') {
       setUnverified(true);
+    } else if (result?.error === '2FA_REQUIRED') {
+      await sendLoginCode();
     } else if (result?.error) {
       setError('E-Mail oder Passwort falsch. Bitte erneut versuchen.');
     } else {
       router.push('/feed');
     }
+  }
+
+  async function sendLoginCode() {
+    try {
+      const res = await fetch('/api/auth/2fa/send-login-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (res.ok) {
+        setStep('twoFactor');
+        setTimeout(() => codeInputRef.current?.focus(), 50);
+      } else {
+        setError('Code konnte nicht gesendet werden. Bitte erneut versuchen.');
+      }
+    } catch {
+      setError('Netzwerkfehler. Bitte erneut versuchen.');
+    }
+  }
+
+  async function handleTwoFactorSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    const result = await signIn('credentials', { email, password, twoFactorCode, redirect: false });
+    setLoading(false);
+
+    if (result?.error === '2FA_INVALID') {
+      setError('Ungültiger oder abgelaufener Code. Bitte erneut versuchen.');
+      setTwoFactorCode('');
+    } else if (result?.error) {
+      setError('Anmeldung fehlgeschlagen. Bitte von vorne beginnen.');
+      setStep('credentials');
+      setTwoFactorCode('');
+    } else {
+      router.push('/feed');
+    }
+  }
+
+  function handleCodeInput(e: React.ChangeEvent<HTMLInputElement>) {
+    const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+    setTwoFactorCode(val);
+  }
+
+  function handleBackToCredentials() {
+    setStep('credentials');
+    setTwoFactorCode('');
+    setError('');
   }
 
   return (
@@ -43,54 +99,119 @@ export default function LoginPage() {
           <span className="auth-brand-name">Tfitter</span>
         </div>
 
-        <h1 className="auth-title">Willkommen zurück</h1>
-        <p className="auth-subtitle">Melde dich mit deiner E-Mail und deinem Passwort an.</p>
+        {step === 'credentials' ? (
+          <>
+            <h1 className="auth-title">Willkommen zurück</h1>
+            <p className="auth-subtitle">Melde dich mit deiner E-Mail und deinem Passwort an.</p>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="form-field">
-            <label htmlFor="email" className="form-label">E-Mail</label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              autoComplete="email"
-              className="form-input"
-              placeholder="deine@email.de"
-            />
-          </div>
+            <form onSubmit={handleCredentialsSubmit} noValidate>
+              <div className="form-field">
+                <label htmlFor="email" className="form-label">E-Mail</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  className="form-input"
+                  placeholder="deine@email.de"
+                />
+              </div>
 
-          <div className="form-field">
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
-              <label htmlFor="password" className="form-label" style={{ margin: 0 }}>Passwort</label>
-              <Link href="/forgot-password" style={{ fontSize: '0.8rem', color: 'var(--accent)' }}>
-                Passwort vergessen?
-              </Link>
+              <div className="form-field">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
+                  <label htmlFor="password" className="form-label" style={{ margin: 0 }}>Passwort</label>
+                  <Link href="/forgot-password" style={{ fontSize: '0.8rem', color: 'var(--accent)' }}>
+                    Passwort vergessen?
+                  </Link>
+                </div>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  className="form-input"
+                  placeholder="••••••••"
+                />
+              </div>
+
+              <button type="submit" disabled={loading} className="btn-submit">
+                {loading ? (
+                  <>
+                    <span className="btn-submit-spinner" aria-hidden="true" />
+                    Wird angemeldet…
+                  </>
+                ) : (
+                  'Anmelden'
+                )}
+              </button>
+            </form>
+          </>
+        ) : (
+          <>
+            <h1 className="auth-title">Zwei-Faktor-Authentifizierung</h1>
+            <p className="auth-subtitle">
+              Wir haben einen 6-stelligen Code an deine E-Mail-Adresse geschickt. Gib ihn unten ein.
+            </p>
+
+            <div className="tfa-email-hint" aria-live="polite">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                <polyline points="22,6 12,13 2,6" />
+              </svg>
+              Code gesendet an <strong>{email}</strong>
             </div>
-            <input
-              id="password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-              className="form-input"
-              placeholder="••••••••"
-            />
-          </div>
 
-          <button type="submit" disabled={loading} className="btn-submit">
-            {loading ? (
-              <>
-                <span className="btn-submit-spinner" aria-hidden="true" />
-                Wird angemeldet…
-              </>
-            ) : (
-              'Anmelden'
-            )}
-          </button>
-        </form>
+            <form onSubmit={handleTwoFactorSubmit} noValidate>
+              <div className="form-field">
+                <label htmlFor="twoFactorCode" className="form-label">Sicherheitscode</label>
+                <input
+                  ref={codeInputRef}
+                  id="twoFactorCode"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  autoComplete="one-time-code"
+                  value={twoFactorCode}
+                  onChange={handleCodeInput}
+                  className="form-input tfa-code-input"
+                  placeholder="000000"
+                  maxLength={6}
+                  required
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading || twoFactorCode.length !== 6}
+                className="btn-submit"
+              >
+                {loading ? (
+                  <>
+                    <span className="btn-submit-spinner" aria-hidden="true" />
+                    Wird überprüft…
+                  </>
+                ) : (
+                  'Bestätigen'
+                )}
+              </button>
+            </form>
+
+            <button
+              type="button"
+              className="tfa-back-btn"
+              onClick={handleBackToCredentials}
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+              Zurück zur Anmeldung
+            </button>
+          </>
+        )}
 
         {error && (
           <div className="form-error" role="alert">
@@ -116,10 +237,12 @@ export default function LoginPage() {
           </div>
         )}
 
-        <p className="auth-footer">
-          Noch kein Konto?{' '}
-          <Link href="/register">Jetzt registrieren</Link>
-        </p>
+        {step === 'credentials' && (
+          <p className="auth-footer">
+            Noch kein Konto?{' '}
+            <Link href="/register">Jetzt registrieren</Link>
+          </p>
+        )}
       </div>
     </div>
   );

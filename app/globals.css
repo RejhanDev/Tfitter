@@ -1520,6 +1520,151 @@ textarea, input { font-family: inherit; }
   color: #16a34a;
 }
 
+/* ===== TWO-FACTOR AUTH ===== */
+.tfa-badge-enabled {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #00ba7c;
+  background: rgba(0, 186, 124, 0.1);
+  border: 1px solid rgba(0, 186, 124, 0.25);
+  border-radius: var(--radius-full);
+  padding: 0.2rem 0.625rem;
+  white-space: nowrap;
+}
+
+.tfa-status-row {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex-shrink: 0;
+}
+
+.tfa-deactivate-btn {
+  color: var(--error) !important;
+}
+.tfa-deactivate-btn:hover {
+  background: var(--error-bg) !important;
+}
+
+.tfa-form {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tfa-sending {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.tfa-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+.tfa-form-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  background: rgba(29, 155, 240, 0.06);
+  border: 1px solid rgba(29, 155, 240, 0.15);
+  border-radius: var(--radius-md);
+}
+
+.tfa-form-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: rgba(29, 155, 240, 0.12);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.tfa-form-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0 0 0.2rem;
+}
+
+.tfa-form-hint {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.45;
+}
+
+.tfa-code-input {
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.35em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-family: monospace, "Courier New" !important;
+  max-width: none !important;
+}
+
+.tfa-save-danger {
+  background: var(--error) !important;
+}
+.tfa-save-danger:hover:not(:disabled) {
+  opacity: 0.85 !important;
+}
+
+/* Login page 2FA */
+.tfa-email-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.875rem;
+  margin-bottom: 1rem;
+  background: rgba(29, 155, 240, 0.07);
+  border: 1px solid rgba(29, 155, 240, 0.2);
+  border-radius: var(--radius-sm);
+  font-size: 0.855rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+.tfa-email-hint svg { flex-shrink: 0; color: var(--accent); }
+.tfa-email-hint strong { color: var(--text-primary); }
+
+.tfa-back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  width: 100%;
+  margin-top: 0.875rem;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.4rem;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition);
+}
+.tfa-back-btn:hover { color: var(--text-primary); }
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 640px) {
   .auth-card { padding: 1.5rem; }

@@ -1,6 +1,14 @@
 import crypto from 'crypto';
 import { prisma } from './prisma';
 
+function generateOtpCode(): string {
+  return String(Math.floor(100_000 + crypto.randomInt(900_000)));
+}
+
+function hashCode(code: string): string {
+  return crypto.createHash('sha256').update(code).digest('hex');
+}
+
 function generateToken(): string {
   return crypto.randomBytes(32).toString('hex');
 }
@@ -65,4 +73,29 @@ export async function verifyEmailChangeToken(
   await prisma.emailChangeToken.delete({ where: { token } });
   if (record.expiresAt < new Date()) return null;
   return { userId: record.userId, newEmail: record.newEmail };
+}
+
+// ── Two-Factor Auth ───────────────────────────────────────────────────────────
+
+/** Creates a new 6-digit OTP code for the user (replaces any existing one). Returns the plaintext code. */
+export async function createTwoFactorCode(userId: string): Promise<string> {
+  await prisma.twoFactorCode.deleteMany({ where: { userId } });
+  const code = generateOtpCode();
+  await prisma.twoFactorCode.create({
+    data: {
+      userId,
+      codeHash: hashCode(code),
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    },
+  });
+  return code;
+}
+
+/** Verifies a code for the user. Deletes it on any attempt (single-use). Returns true if valid. */
+export async function verifyTwoFactorCode(userId: string, code: string): Promise<boolean> {
+  const record = await prisma.twoFactorCode.findFirst({ where: { userId } });
+  if (!record) return false;
+  await prisma.twoFactorCode.delete({ where: { id: record.id } });
+  if (record.expiresAt < new Date()) return false;
+  return record.codeHash === hashCode(code);
 }

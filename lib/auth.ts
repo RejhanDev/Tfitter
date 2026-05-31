@@ -2,12 +2,13 @@ import NextAuth, { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { prisma } from './prisma';
+import { verifyTwoFactorCode } from './tokens';
 
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: 'credentials',
-      credentials: { email: {}, password: {} },
+      credentials: { email: {}, password: {}, twoFactorCode: {} },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
         const user = await prisma.user.findUnique({ where: { email: credentials.email } });
@@ -15,6 +16,11 @@ export const authOptions: NextAuthOptions = {
         const valid = await bcrypt.compare(credentials.password, user.passwordHash);
         if (!valid) return null;
         if (!user.emailVerified) throw new Error('EMAIL_NOT_VERIFIED');
+        if (user.twoFactorEnabled) {
+          if (!credentials.twoFactorCode) throw new Error('2FA_REQUIRED');
+          const codeValid = await verifyTwoFactorCode(user.id, credentials.twoFactorCode);
+          if (!codeValid) throw new Error('2FA_INVALID');
+        }
         return { id: user.id, email: user.email, name: user.username };
       },
     }),

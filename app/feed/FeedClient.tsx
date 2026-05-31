@@ -11,6 +11,7 @@ type Tweet = {
   createdAt: string;
   author: { id: string; username: string; displayName: string | null };
   likeCount: number;
+  liked: boolean;
 };
 
 const AVATAR_CLASSES = ['av-blue', 'av-purple', 'av-green', 'av-orange', 'av-pink'];
@@ -124,6 +125,7 @@ export default function FeedClient({
           createdAt: tweet.createdAt,
           author: { id: currentUserId, username: currentUsername, displayName: null },
           likeCount: 0,
+          liked: false,
         },
         ...tweets,
       ]);
@@ -144,10 +146,29 @@ export default function FeedClient({
   }
 
   async function toggleLike(id: string) {
+    // Optimistic update
+    setTweets((prev) =>
+      prev.map((t) =>
+        t.id === id
+          ? { ...t, liked: !t.liked, likeCount: t.liked ? t.likeCount - 1 : t.likeCount + 1 }
+          : t
+      )
+    );
     const res = await fetch(`/api/likes/${id}`, { method: 'POST' });
     if (res.ok) {
       const data = await res.json();
-      setTweets(tweets.map((t) => (t.id === id ? { ...t, likeCount: data.count } : t)));
+      setTweets((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, liked: data.liked, likeCount: data.count } : t))
+      );
+    } else {
+      // Revert on error
+      setTweets((prev) =>
+        prev.map((t) =>
+          t.id === id
+            ? { ...t, liked: !t.liked, likeCount: t.liked ? t.likeCount - 1 : t.likeCount + 1 }
+            : t
+        )
+      );
     }
   }
 
@@ -169,6 +190,13 @@ export default function FeedClient({
               <circle cx="12" cy="7" r="4" />
             </svg>
             <span>Profil</span>
+          </Link>
+          <Link href="/settings" className="btn-topbar" aria-label="Einstellungen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+            <span>Einstellungen</span>
           </Link>
           <button
             onClick={() => signOut({ callbackUrl: '/login' })}
@@ -256,10 +284,11 @@ export default function FeedClient({
                 <div className="tweet-actions">
                   <button
                     onClick={() => toggleLike(t.id)}
-                    className="btn-like"
+                    className={`btn-like${t.liked ? ' btn-like-active' : ''}`}
                     aria-label={`${t.likeCount} Likes`}
+                    aria-pressed={t.liked}
                   >
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill={t.liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                     </svg>
                     {t.likeCount > 0 && <span>{t.likeCount}</span>}

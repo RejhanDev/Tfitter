@@ -8,15 +8,19 @@ export default async function FeedPage() {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) redirect('/login');
 
-  const tweets = await prisma.tweet.findMany({
-    include: {
-      author: { select: { id: true, username: true, displayName: true } },
-      _count: { select: { likes: true } },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+  const [tweets, likedTweetIds] = await Promise.all([
+    prisma.tweet.findMany({
+      include: {
+        author: { select: { id: true, username: true, displayName: true } },
+        _count: { select: { likes: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.like
+      .findMany({ where: { userId: session.user.id }, select: { tweetId: true } })
+      .then((likes) => new Set(likes.map((l) => l.tweetId))),
+  ]);
 
-  // Plain-Daten für Client-Komponente
   const safeTweets = tweets.map((t) => ({
     id: t.id,
     content: t.content,
@@ -24,6 +28,7 @@ export default async function FeedPage() {
     createdAt: t.createdAt.toISOString(),
     author: t.author,
     likeCount: t._count.likes,
+    liked: likedTweetIds.has(t.id),
   }));
 
   return (

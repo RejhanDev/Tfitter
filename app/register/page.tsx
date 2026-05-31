@@ -3,6 +3,8 @@
 import { useState, FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { usePasswordStrength } from '@/hooks/usePasswordStrength';
+import { PasswordStrengthMeter } from '@/components/PasswordStrengthMeter';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -13,12 +15,26 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const { checks, score, isPwned, isCheckingPwned } = usePasswordStrength(password);
+
+  const isPasswordReady = score === 5 && isPwned === false;
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
 
     if (password !== passwordConfirm) {
       setError('Passwörter stimmen nicht überein.');
+      return;
+    }
+
+    if (score < 5) {
+      setError('Passwort erfüllt nicht alle Anforderungen.');
+      return;
+    }
+
+    if (isPwned === true) {
+      setError('Dieses Passwort wurde in bekannten Datenlecks gefunden. Bitte wähle ein anderes.');
       return;
     }
 
@@ -31,7 +47,7 @@ export default function RegisterPage() {
       });
 
       if (res.status === 201) {
-        router.push('/login?registered=1');
+        router.push(`/check-your-email?email=${encodeURIComponent(email)}`);
         return;
       }
 
@@ -42,7 +58,7 @@ export default function RegisterPage() {
         const firstField = data.error?.fieldErrors
           ? (Object.values(data.error.fieldErrors).flat()[0] as string)
           : null;
-        setError(firstField ?? 'Bitte Eingaben prüfen (min. 8 Zeichen, 1 Großbuchstabe, 1 Zahl).');
+        setError(firstField ?? data.error ?? 'Bitte Eingaben prüfen.');
       } else {
         setError('Unbekannter Fehler. Bitte später erneut versuchen.');
       }
@@ -107,11 +123,20 @@ export default function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={8}
               autoComplete="new-password"
               className="form-input"
-              placeholder="Min. 8 Zeichen, 1 Großbuchstabe, 1 Zahl"
+              placeholder="Min. 10 Zeichen"
+              aria-describedby="pw-strength-hint"
             />
+            <div id="pw-strength-hint">
+              <PasswordStrengthMeter
+                password={password}
+                checks={checks}
+                score={score}
+                isPwned={isPwned}
+                isCheckingPwned={isCheckingPwned}
+              />
+            </div>
           </div>
 
           <div className="form-field">
@@ -122,14 +147,20 @@ export default function RegisterPage() {
               value={passwordConfirm}
               onChange={(e) => setPasswordConfirm(e.target.value)}
               required
-              minLength={8}
               autoComplete="new-password"
               className="form-input"
               placeholder="Passwort wiederholen"
             />
+            {passwordConfirm && password !== passwordConfirm && (
+              <p className="pw-mismatch" role="alert">Passwörter stimmen nicht überein.</p>
+            )}
           </div>
 
-          <button type="submit" disabled={loading} className="btn-submit">
+          <button
+            type="submit"
+            disabled={loading || isCheckingPwned || !isPasswordReady}
+            className="btn-submit"
+          >
             {loading ? (
               <>
                 <span className="btn-submit-spinner" aria-hidden="true" />

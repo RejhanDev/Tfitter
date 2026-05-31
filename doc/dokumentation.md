@@ -80,6 +80,8 @@ Die App ist auf Railway deployed und unter https://tfitter-production.up.railway
 
 ### 4.2 Lokale Entwicklung
 
+> **Hinweis:** Die App lässt sich zwar technisch aufsetzen, ist aber lokal **nicht vollständig nutzbar**. Alle zentralen Flows – Registrierung (E-Mail-Verifizierung), Passwort-Reset und Zwei-Faktor-Authentifizierung – sind auf den Versand echter E-Mails via Resend angewiesen. Resend funktioniert nur mit einem gültigen API-Key und einer verifizierten Absender-Domain; lokal schlägt der E-Mail-Versand fehl, weshalb z. B. kein Account aktiviert werden kann. Die produktive Instanz unter https://tfitter-production.up.railway.app ist voll funktionsfähig.
+
 #### Voraussetzungen
 
 | Tool | Zweck |
@@ -108,7 +110,7 @@ Die `.env` ausfüllen:
 DATABASE_URL=postgresql://tfitter:tfitter@localhost:5432/tfitter
 NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=        # beliebiger zufälliger String, z.B. mit: openssl rand -base64 32
-RESEND_API_KEY=dummy    # Pflichtfeld – "dummy" reicht, wenn E-Mails lokal nicht getestet werden
+RESEND_API_KEY=         # Pflichtfeld – ohne gültigen Key schlägt der E-Mail-Versand fehl (siehe Hinweis oben)
 EMAIL_FROM=noreply@tfitter.local
 ```
 
@@ -185,7 +187,7 @@ Tfitter/
 │   │   │   └── [id]/route.ts                  # DELETE Tweet
 │   │   ├── likes/[tweetId]/route.ts           # Like Toggle
 │   │   └── users/[id]/
-│   │       ├── route.ts                       # Profil GET
+│   │       ├── route.ts                       # Profil GET / PATCH
 │   │       └── follow/route.ts               # Follow Toggle
 │   ├── check-your-email/page.tsx
 │   ├── feed/
@@ -341,6 +343,9 @@ function requiresAuth(pathname: string): boolean {
 
 ```typescript
 const tweet = await prisma.tweet.findUnique({ where: { id: params.id } });
+if (!tweet) {
+  return NextResponse.json({ error: 'Tweet nicht gefunden' }, { status: 404 });
+}
 
 if (tweet.authorId !== session.user.id) {
   return NextResponse.json({ error: 'Kein Zugriff' }, { status: 403 });
@@ -358,6 +363,7 @@ const user = await prisma.user.findUnique({
     displayName: true,
     bio: true,
     createdAt: true,
+    _count: { select: { tweets: true, followers: true, following: true } },
     // passwordHash ist NICHT im select
   },
 });
@@ -416,14 +422,24 @@ export function evaluatePassword(password: string): PasswordChecks {
 
 /** k-anonymity: nur die ersten 5 Zeichen des SHA-1-Hashes verlassen den Server */
 export async function isPasswordPwned(password: string): Promise<boolean> {
-  const hash = createHash('sha1').update(password).digest('hex').toUpperCase();
-  const prefix = hash.slice(0, 5);
-  const suffix = hash.slice(5);
-  const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
-    cache: 'no-store',
-  });
-  const text = await res.text();
-  return text.split('\n').some((line) => line.split(':')[0].trim() === suffix);
+  try {
+    const hash = createHash('sha1').update(password).digest('hex').toUpperCase();
+    const prefix = hash.slice(0, 5);
+    const suffix = hash.slice(5);
+
+    const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+      headers: { 'Add-Padding': 'true' },
+      signal: AbortSignal.timeout(5_000),
+      cache: 'no-store',
+    });
+
+    if (!res.ok) return false; // fail open – nie blockieren wenn API nicht erreichbar
+
+    const text = await res.text();
+    return text.split('\n').some((line) => line.split(':')[0].trim() === suffix);
+  } catch {
+    return false;
+  }
 }
 ```
 
@@ -486,7 +502,7 @@ Ohne Schutzmassnahmen könnten Angreifer über Formularfelder SQL-Befehle einsch
 | **Zod Input-Validierung** | Alle API-Eingaben werden vor der Verarbeitung serverseitig validiert. |
 | **React HTML-Escaping** | React escaped alle Variablen in JSX automatisch — die primäre XSS-Verteidigung. |
 | **Nonce-basierte CSP** | Pro Request wird ein einzigartiger Nonce generiert. Nur Scripts mit diesem Nonce dürfen ausgeführt werden. Inline-Scripts ohne Nonce und externe Script-URLs werden blockiert. |
-| **Weitere Security Headers** | `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. |
+| **Weitere Security Headers** | `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `X-XSS-Protection`, `Referrer-Policy`, `Permissions-Policy`. |
 
 #### Nachweis der Umsetzung
 
@@ -505,6 +521,7 @@ function buildCSP(nonce: string): string {
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
     `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' data:",
+    "font-src 'self'",
     "connect-src 'self' https://api.pwnedpasswords.com",
   ].join('; ');
 }

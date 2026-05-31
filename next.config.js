@@ -10,6 +10,7 @@ const nextConfig = {
         source: '/(.*)',
         headers: [
           // CSP wird pro Request in middleware.ts mit Nonce gesetzt (kein 'unsafe-inline'/'unsafe-eval')
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-XSS-Protection', value: '1; mode=block' },

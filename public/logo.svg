@@ -1,17 +1,13 @@
-<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
-  <!-- Schwarzer Hintergrund -->
-  <rect width="400" height="400" fill="#000000"/>
-  
-  <!-- Y im exakten Stil des X-Logos (gleiche Strichstärke, Winkel und Geometrie) -->
-  <path d="M 125 88 
-           L 188 205 
-           L 188 312 
-           L 212 312 
-           L 212 205 
-           L 275 88 
-           L 245 88 
-           L 200 172 
-           L 155 88 
-           Z" 
+<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <path d="M 125 88
+           L 188 205
+           L 188 312
+           L 212 312
+           L 212 205
+           L 275 88
+           L 245 88
+           L 200 172
+           L 155 88
+           Z"
         fill="#FFFFFF"/>
 </svg>

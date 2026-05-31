@@ -239,20 +239,6 @@ export default function AccountSettingsPage() {
         </div>
       </div>
 
-      <div className="settings-group">
-        <p className="settings-group-label">Konto</p>
-        <div className="settings-card">
-          <div className="settings-row">
-            <div>
-              <span className="settings-row-label">Konto löschen</span>
-              <span className="settings-row-hint">
-                Dein Konto und alle Daten dauerhaft löschen.
-              </span>
-            </div>
-            <span className="settings-row-value settings-row-value-danger">—</span>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

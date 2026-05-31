@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { tweetSchema } from '@/lib/validations';
+import { rateLimit } from '@/lib/rateLimit';
 
 export async function GET() {
   const tweets = await prisma.tweet.findMany({
@@ -19,6 +20,10 @@ export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ error: 'Nicht eingeloggt' }, { status: 401 });
+  }
+  // OWASP A07: Rate Limiting – max. 10 Tfeets pro Minute pro Nutzer
+  if (!rateLimit(`tweet:${session.user.id}`, 10, 60_000)) {
+    return NextResponse.json({ error: 'Zu viele Tfeets. Bitte warte eine Minute.' }, { status: 429 });
   }
 
   const body = await req.json();

@@ -32,6 +32,8 @@ export default function LoginPage() {
       setUnverified(true);
     } else if (result?.error === '2FA_REQUIRED') {
       await sendLoginCode();
+    } else if (result?.error === 'RATE_LIMITED') {
+      setError('Zu viele Anmeldeversuche. Bitte warte eine Minute.');
     } else if (result?.error) {
       setError('E-Mail oder Passwort falsch. Bitte erneut versuchen.');
     } else {

@@ -21,8 +21,8 @@ export async function POST(req: NextRequest) {
   if (!session?.user?.id) {
     return NextResponse.json({ error: 'Nicht eingeloggt' }, { status: 401 });
   }
-  // OWASP A07: Rate Limiting – max. 10 Tfeets pro Minute pro Nutzer
-  if (!rateLimit(`tweet:${session.user.id}`, 10, 60_000)) {
+  // OWASP A07: Rate Limiting – max. 5 Tfeets pro Minute pro Nutzer
+  if (!rateLimit(`tweet:${session.user.id}`, 5, 60_000)) {
     return NextResponse.json({ error: 'Zu viele Tfeets. Bitte warte eine Minute.' }, { status: 429 });
   }
 

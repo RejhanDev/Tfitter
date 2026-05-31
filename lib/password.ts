@@ -39,6 +39,7 @@ export async function isPasswordPwned(password: string): Promise<boolean> {
     const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
       headers: { 'Add-Padding': 'true' },
       signal: AbortSignal.timeout(5_000),
+      cache: 'no-store',
     });
 
     if (!res.ok) return false; // fail open — never block on API unavailability

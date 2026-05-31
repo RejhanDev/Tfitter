@@ -10,7 +10,7 @@ export default async function HomePage() {
   return (
     <main className="landing-page">
       <div className="landing-icon" aria-hidden="true">
-        <img src="/logo.svg" alt="" aria-hidden="true" width="40" height="40" />
+        <img src="/logo.svg" alt="Tfitter Logo" style={{ width: '100%', height: '100%' }} />
       </div>
 
       <h1 className="landing-title">Tfitter</h1>

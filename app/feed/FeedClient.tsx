@@ -178,9 +178,7 @@ export default function FeedClient({
       {/* sticky topbar */}
       <header className="feed-topbar">
         <Link href="/feed" className="feed-topbar-brand" aria-label="Tfitter Feed">
-          <div className="feed-topbar-brand-icon">
-            <img src="/logo.svg" alt="" aria-hidden="true" width="18" height="18" />
-          </div>
+          <img src="/logo.svg" alt="Tfitter Logo" style={{ width: '32px', height: '32px' }} />
           <span>Tfitter</span>
         </Link>
 

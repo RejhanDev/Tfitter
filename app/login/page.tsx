@@ -116,7 +116,7 @@ export default function LoginPage() {
       <div className="auth-card">
         <div className="auth-brand">
           <div className="auth-brand-icon" aria-hidden="true">
-            <img src="/logo.svg" alt="" aria-hidden="true" width="18" height="18" />
+            <img src="/logo.svg" alt="Tfitter Logo" style={{ width: '100%', height: '100%' }} />
           </div>
           <span className="auth-brand-name">Tfitter</span>
         </div>
@@ -142,9 +142,9 @@ export default function LoginPage() {
               </div>
 
               <div className="form-field">
-                <div className="form-label-row">
-                  <label htmlFor="password" className="form-label">Passwort</label>
-                  <Link href="/forgot-password" className="form-label-link">
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.4rem' }}>
+                  <label htmlFor="password" className="form-label" style={{ margin: 0 }}>Passwort</label>
+                  <Link href="/forgot-password" style={{ fontSize: '0.8rem', color: 'var(--accent)' }}>
                     Passwort vergessen?
                   </Link>
                 </div>

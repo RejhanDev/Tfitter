@@ -74,7 +74,7 @@ export default function RegisterPage() {
       <div className="auth-card">
         <div className="auth-brand">
           <div className="auth-brand-icon" aria-hidden="true">
-            <img src="/logo.svg" alt="" aria-hidden="true" width="18" height="18" />
+            <img src="/logo.svg" alt="Tfitter Logo" style={{ width: '100%', height: '100%' }} />
           </div>
           <span className="auth-brand-name">Tfitter</span>
         </div>

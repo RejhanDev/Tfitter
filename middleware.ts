@@ -12,7 +12,7 @@ function buildCSP(nonce: string): string {
   return [
     "default-src 'self'",
     // 'strict-dynamic' erlaubt Skripte, die von einem nonced Script geladen werden (Next.js chunk loading)
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-eval'`,
     `style-src 'self' 'nonce-${nonce}'`,
     "img-src 'self' data:",
     "font-src 'self'",

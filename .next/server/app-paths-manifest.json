@@ -1,5 +1,7 @@
 {
-  "/api/likes/[tweetId]/route": "app/api/likes/[tweetId]/route.js",
+  "/page": "app/page.js",
   "/feed/page": "app/feed/page.js",
-  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js"
+  "/api/auth/[...nextauth]/route": "app/api/auth/[...nextauth]/route.js",
+  "/forgot-password/page": "app/forgot-password/page.js",
+  "/login/page": "app/login/page.js"
 }

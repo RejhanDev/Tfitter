@@ -113,7 +113,8 @@ export default function FeedClient({
         body: JSON.stringify({ content }),
       });
       if (!res.ok) {
-        setError('Tfeet konnte nicht gesendet werden. Bitte erneut versuchen.');
+        const data = await res.json().catch(() => ({}));
+        setError(data.error ?? 'Tfeet konnte nicht gesendet werden. Bitte erneut versuchen.');
         return;
       }
       const tweet = await res.json();

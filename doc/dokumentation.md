@@ -22,14 +22,17 @@
    - [A03:2021 – Injection](#54-a032021--injection)
    - [Gesamtqualität Security](#55-gesamtqualität-security)
 6. [Teamarbeit & Organisation](#6-teamarbeit--organisation)
+7. [Quellen](#7-quellen)
 
 ---
 
 ## 1. Konzept & App-Idee
 
-Tfitter ist ein Twitter-Klon, auf dem Nutzer kurze Beiträge – sogenannte Tfeets – verfassen, liken und kommentieren können. Nutzer können sich registrieren, ein öffentliches Profil anlegen, anderen Nutzern folgen und deren Beiträge in einem chronologischen Feed verfolgen.
+Tfitter ist ein Twitter-Klon, auf dem Nutzer kurze Beiträge – sogenannte Tfeets – verfassen, liken und einem öffentlichen Feed folgen können. Nutzer können sich registrieren, ein öffentliches Profil anlegen, anderen Nutzern folgen und deren Beiträge in einem chronologischen Feed verfolgen.
 
-Das Ziel von Tfitter ist nicht ein maximaler Funktionsumfang, sondern die praktische und nachvollziehbare Implementierung von Applikationssicherheit anhand eines realen Projekts. Die App ist öffentlich unter https://tfitter-production.up.railway.app erreichbar und kann mit Familie, Freunden und Kollegen geteilt werden.
+Das Ziel von Tfitter ist nicht ein maximaler Funktionsumfang, sondern die praktische und nachvollziehbare Implementierung von Applikationssicherheit anhand eines realen Projekts. Die App ist öffentlich unter https://tfitter-production.up.railway.app erreichbar.
+
+![Landing Page](screenshots/landingpage.png)
 
 ---
 
@@ -38,12 +41,16 @@ Das Ziel von Tfitter ist nicht ein maximaler Funktionsumfang, sondern die prakti
 | Feature | Beschreibung |
 |---|---|
 | Registrierung & Login | Sicheres Konto erstellen und einloggen |
+| E-Mail-Verifizierung | Konto erst nach Bestätigung der E-Mail nutzbar |
+| Zwei-Faktor-Authentifizierung | Optionale 2FA via E-Mail-Code |
+| Passwort zurücksetzen | Sicherer Reset-Link per E-Mail |
 | Tfeets erstellen | Kurze Beiträge verfassen (max. 280 Zeichen) |
 | Tfeets löschen | Nur eigene Beiträge löschen |
 | Feed | Öffentlicher Feed aller Beiträge, chronologisch |
 | Likes | Like-System mit Toggle-Funktion |
 | Follow | Nutzern folgen und entfolgen |
 | Profil | Öffentliche Profilseiten mit Tfeet-Übersicht |
+| Einstellungen | Profil, Passwort und E-Mail ändern |
 
 ---
 
@@ -58,6 +65,7 @@ Das Ziel von Tfitter ist nicht ein maximaler Funktionsumfang, sondern die prakti
 | **NextAuth.js** | 4 | Session-Management mit sicheren httpOnly-Cookies. Bewährte Bibliothek mit aktiver Wartung. |
 | **bcryptjs** | 2 | Industriestandard für sicheres Passwort-Hashing mit konfigurierbarem Kostenfaktor. |
 | **Zod** | 3 | Serverseitige Input-Validierung aller API-Requests; fängt ungültige Eingaben vor dem Datenbankzugriff ab. |
+| **Resend + React Email** | – | Transaktionale E-Mails für Verifizierung, Passwort-Reset und 2FA-Codes. |
 | **Railway** | – | Deployment-Plattform mit integrierter PostgreSQL-Datenbank. Einfaches Deployment via Docker-Container. |
 
 ---
@@ -66,10 +74,12 @@ Das Ziel von Tfitter ist nicht ein maximaler Funktionsumfang, sondern die prakti
 
 ### 4.1 Deployment
 
-Die App ist auf Railway deployed und unter https://tfitter-production.up.railway.app öffentlich erreichbar. Railway baut die App automatisch aus dem `Dockerfile` und stellt die Umgebungsvariablen (`DATABASE_URL`, `NEXTAUTH_SECRET`) als Secrets bereit.
+Die App ist auf Railway deployed und unter https://tfitter-production.up.railway.app öffentlich erreichbar. Railway baut die App automatisch aus dem `Dockerfile` bei jedem Push auf `main` und stellt die Umgebungsvariablen (`DATABASE_URL`, `NEXTAUTH_SECRET`, `RESEND_API_KEY`) als Secrets bereit.
 
-```
-docker compose up --build   # lokale Entwicklung
+```bash
+# Lokale Entwicklung
+docker compose up -d db   # PostgreSQL starten
+npm run dev               # Next.js starten (http://localhost:3000)
 ```
 
 ### 4.2 Code-Struktur
@@ -79,27 +89,78 @@ Tfitter/
 ├── app/
 │   ├── api/
 │   │   ├── auth/
-│   │   │   ├── [...nextauth]/route.ts   # NextAuth Handler
-│   │   │   └── register/route.ts        # Registrierung
+│   │   │   ├── [...nextauth]/route.ts         # NextAuth Handler
+│   │   │   ├── register/route.ts              # Registrierung
+│   │   │   ├── verify-email/route.ts          # E-Mail bestätigen
+│   │   │   ├── resend-verification/route.ts
+│   │   │   ├── request-password-reset/route.ts
+│   │   │   ├── reset-password/route.ts
+│   │   │   ├── change-password/route.ts
+│   │   │   ├── request-email-change/route.ts
+│   │   │   ├── confirm-email-change/route.ts
+│   │   │   └── 2fa/
+│   │   │       ├── send/route.ts              # 2FA-Code senden (Aktivierung)
+│   │   │       ├── send-login-code/route.ts   # 2FA-Code senden (Login)
+│   │   │       ├── enable/route.ts            # 2FA aktivieren
+│   │   │       └── disable/route.ts           # 2FA deaktivieren
 │   │   ├── tweets/
-│   │   │   ├── route.ts                 # GET Feed / POST Tweet
-│   │   │   └── [id]/route.ts            # DELETE Tweet
-│   │   ├── likes/[tweetId]/route.ts     # Like Toggle
+│   │   │   ├── route.ts                       # GET Feed / POST Tweet
+│   │   │   └── [id]/route.ts                  # DELETE Tweet
+│   │   ├── likes/[tweetId]/route.ts           # Like Toggle
 │   │   └── users/[id]/
-│   │       ├── route.ts                 # Profil GET
-│   │       └── follow/route.ts          # Follow Toggle
-│   ├── feed/page.tsx                    # Feed-Seite
-│   ├── login/page.tsx                   # Login-Seite
-│   ├── register/page.tsx                # Registrierungs-Seite
-│   └── profile/[username]/page.tsx      # Profilseite
+│   │       ├── route.ts                       # Profil GET
+│   │       └── follow/route.ts               # Follow Toggle
+│   ├── check-your-email/page.tsx
+│   ├── feed/
+│   │   ├── FeedClient.tsx
+│   │   └── page.tsx
+│   ├── forgot-password/page.tsx
+│   ├── login/page.tsx
+│   ├── page.tsx                               # Landing Page
+│   ├── layout.tsx
+│   ├── globals.css
+│   ├── Providers.tsx
+│   ├── profile/[username]/
+│   │   ├── FollowButton.tsx
+│   │   └── page.tsx
+│   ├── register/page.tsx
+│   ├── reset-password/page.tsx
+│   ├── settings/
+│   │   ├── account/page.tsx
+│   │   ├── security/
+│   │   │   ├── ChangeEmailForm.tsx
+│   │   │   ├── ChangePasswordForm.tsx
+│   │   │   ├── TwoFactorForm.tsx
+│   │   │   └── page.tsx
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   └── SettingsSidebar.tsx
+│   └── verify-email/page.tsx
+├── components/
+│   └── PasswordStrengthMeter.tsx              # Passwort-Stärke-Anzeige
+├── emails/
+│   ├── _base.tsx
+│   ├── EmailChangeConfirm.tsx
+│   ├── PasswordChanged.tsx
+│   ├── ResetPassword.tsx
+│   ├── TwoFactorCode.tsx
+│   └── VerifyEmail.tsx
+├── hooks/
+│   └── usePasswordStrength.ts
 ├── lib/
-│   ├── auth.ts                          # NextAuth Konfiguration
-│   ├── prisma.ts                        # Prisma Client
-│   ├── rateLimit.ts                     # Rate Limiter
-│   └── validations.ts                   # Zod Schemas
-├── middleware.ts                         # Routen-Schutz
-├── prisma/schema.prisma                 # Datenbankschema
-└── next.config.js                       # Security Headers
+│   ├── auth.ts                                # NextAuth Konfiguration
+│   ├── email.ts
+│   ├── env.ts
+│   ├── password.ts                            # Passwort-Policy + HIBP-Check
+│   ├── prisma.ts
+│   ├── rateLimit.ts                           # Rate Limiter
+│   ├── resend.ts
+│   ├── tokens.ts                              # Token-Verwaltung (2FA, Reset)
+│   └── validations.ts                         # Zod Schemas
+├── middleware.ts                              # Routen-Schutz + Nonce-CSP
+├── prisma/schema.prisma                       # Datenbankschema
+├── next.config.js                            # Security Headers
+└── Dockerfile
 ```
 
 ---
@@ -118,15 +179,41 @@ Tfitter verwendet zahlreiche externe Pakete (Next.js, Prisma, NextAuth, bcryptjs
 |---|---|
 | **`package-lock.json` committen** | Fixiert exakte Versionen aller Abhängigkeiten. Verhindert, dass beim Build eine neuere, möglicherweise kompromittierte Version gezogen wird. |
 | **Dependabot aktiviert** | GitHub erstellt automatisch Pull Requests für bekannte Sicherheitslücken in Abhängigkeiten. |
+| **`npm audit` in CI** | Bei jedem Push auf `main` wird automatisch ein Security-Audit aller Abhängigkeiten ausgeführt. Bei kritischen Lücken schlägt die Pipeline fehl. |
 | **Nur vertrauenswürdige Pakete** | Ausschliesslich weit verbreitete, aktiv gewartete Pakete mit hoher Download-Rate (Next.js, Prisma, NextAuth). |
 
 #### Nachweis der Umsetzung
 
-**Lockfile:** Commit `4f6b649 chore: commit lockfile for supply chain security` zeigt die bewusste Entscheidung, den Lockfile einzuchecken.
+**`.github/dependabot.yml` – Dependabot Konfiguration:**
 
-**Dependabot:** Auf GitHub sind automatisch generierte Dependency-Update-PRs sichtbar (Commits mit `chore(deps): bump ...`).
+```yaml
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+```
 
-**Nur vertrauenswürdige Pakete** – `package.json`:
+**`.github/workflows/ci.yml` – npm audit in CI:**
+
+```yaml
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm audit --audit-level=critical
+```
+
+![GitHub Actions mit CI und Dependabot](screenshots/actions.png)
+
+**`package.json` – nur vertrauenswürdige Pakete:**
 
 ```json
 "dependencies": {
@@ -139,8 +226,6 @@ Tfitter verwendet zahlreiche externe Pakete (Next.js, Prisma, NextAuth, bcryptjs
   "zod": "^3.23.8"
 }
 ```
-
-Alle verwendeten Pakete sind bekannte, weitverbreitete Open-Source-Bibliotheken mit aktiver Wartung und regelmässigen Sicherheits-Audits.
 
 ---
 
@@ -164,16 +249,13 @@ Ohne korrekte Zugriffskontrolle könnte ein nicht eingeloggter Nutzer auf gesch�
 **`middleware.ts` – zentraler Routen-Schutz:**
 
 ```typescript
-export default withAuth({ pages: { signIn: '/login' } });
-
-export const config = {
-  matcher: [
-    '/feed',
-    '/profile/:path*',
-    '/api/likes/:path*',
-    '/api/users/:path*/follow',
-  ],
-};
+function requiresAuth(pathname: string): boolean {
+  if (pathname === '/feed') return true;
+  if (pathname.startsWith('/profile')) return true;
+  if (pathname.startsWith('/api/likes/')) return true;
+  if (pathname.startsWith('/api/users/') && pathname.endsWith('/follow')) return true;
+  return false;
+}
 ```
 
 **`app/api/tweets/[id]/route.ts` – Ownership-Check:**
@@ -181,7 +263,6 @@ export const config = {
 ```typescript
 const tweet = await prisma.tweet.findUnique({ where: { id: params.id } });
 
-// Nur der Autor darf löschen
 if (tweet.authorId !== session.user.id) {
   return NextResponse.json({ error: 'Kein Zugriff' }, { status: 403 });
 }
@@ -220,44 +301,80 @@ if (followerId === followingId) {
 
 #### Risiko bezogen auf Tfitter
 
-Ohne sichere Authentifizierung könnten Passwörter im Klartext gespeichert werden, Angreifer durch Brute-Force Passwörter erraten oder Session-Tokens durch XSS-Angriffe gestohlen werden.
+Ohne sichere Authentifizierung könnten Passwörter im Klartext gespeichert werden, Angreifer durch Brute-Force Passwörter erraten, kompromittierte Passwörter aus bekannten Datenlecks verwendet werden, oder Session-Tokens gestohlen werden.
 
 #### Sicherheitsmassnahmen
 
 | Massnahme | Beschreibung |
 |---|---|
 | **bcrypt mit Kostenfaktor 12** | Passwörter werden gehasht gespeichert. Kostenfaktor 12 macht Brute-Force-Angriffe rechenintensiv. |
-| **Passwort-Policy via Zod** | Min. 8 Zeichen, mind. 1 Grossbuchstabe, mind. 1 Zahl. |
-| **Rate Limiting auf Login/Register** | Max. 5 Anfragen pro IP pro Minute. Verhindert automatisierte Brute-Force-Angriffe. |
+| **Starke Passwort-Policy** | Min. 10 Zeichen, mind. 1 Grossbuchstabe, 1 Kleinbuchstabe, 1 Zahl, 1 Sonderzeichen. |
+| **Passwort-Stärke-Anzeige** | Visueller Stärke-Indikator zeigt dem Nutzer live die Sicherheit seines Passworts. |
+| **HIBP Pwned Password Check** | Passwort wird via k-Anonymity gegen die HaveIBeenPwned-Datenbank geprüft. Kompromittierte Passwörter werden blockiert. |
+| **E-Mail-Verifizierung** | Nach der Registrierung muss die E-Mail bestätigt werden. Login ist erst danach möglich. |
+| **Zwei-Faktor-Authentifizierung (2FA)** | Optionale 2FA via E-Mail-OTP. Codes werden gehasht gespeichert und laufen nach 10 Minuten ab. |
+| **Rate Limiting auf Login** | Max. 10 Versuche pro E-Mail-Adresse pro Minute. Verhindert Brute-Force-Angriffe. |
+| **Rate Limiting auf Register** | Max. 5 Anfragen pro IP pro Minute. Verhindert automatisierte Massenregistrierungen. |
+| **Rate Limiting auf Tweets** | Max. 5 Tfeets pro Nutzer pro Minute. Verhindert Spam. |
 | **httpOnly Cookies mit SameSite=strict** | Session-Token ist für JavaScript nicht lesbar und wird nicht bei Cross-Site-Requests mitgesendet. |
-| **JWT-Sessions** | Zustandslose Sessions ohne serverseitigen Session-Speicher. |
 
 #### Nachweis der Umsetzung
 
-**`lib/validations.ts` – Passwort-Policy:**
+**`lib/password.ts` – Passwort-Policy und HIBP-Check:**
 
 ```typescript
-export const registerSchema = z.object({
-  password: z
-    .string()
-    .min(8, 'Min. 8 Zeichen')
-    .regex(/[A-Z]/, 'Mind. 1 Grossbuchstabe')
-    .regex(/[0-9]/, 'Mind. 1 Zahl'),
-});
-```
+export const PASSWORD_MIN_LENGTH = 10;
 
-**`app/api/auth/register/route.ts` – bcrypt & Rate Limiting:**
-
-```typescript
-// Rate Limiting: max. 5 Anfragen pro IP pro Minute
-const ip = req.headers.get('x-forwarded-for') ?? 'unknown';
-if (!rateLimit(ip)) {
-  return NextResponse.json({ error: 'Zu viele Anfragen' }, { status: 429 });
+export function evaluatePassword(password: string): PasswordChecks {
+  return {
+    minLength: password.length >= PASSWORD_MIN_LENGTH,
+    hasUppercase: /[A-Z]/.test(password),
+    hasLowercase: /[a-z]/.test(password),
+    hasDigit: /[0-9]/.test(password),
+    hasSpecial: /[^A-Za-z0-9]/.test(password),
+  };
 }
 
-// Passwort-Hashing mit Kostenfaktor 12
-const passwordHash = await bcrypt.hash(password, 12);
+/** k-anonymity: nur die ersten 5 Zeichen des SHA-1-Hashes verlassen den Server */
+export async function isPasswordPwned(password: string): Promise<boolean> {
+  const hash = createHash('sha1').update(password).digest('hex').toUpperCase();
+  const prefix = hash.slice(0, 5);
+  const suffix = hash.slice(5);
+  const res = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`, {
+    cache: 'no-store',
+  });
+  const text = await res.text();
+  return text.split('\n').some((line) => line.split(':')[0].trim() === suffix);
+}
 ```
+
+![Registrierung mit Passwort-Stärke-Anzeige](screenshots/regristrierung.png)
+
+![HIBP-Fehlermeldung bei kompromittiertem Passwort](screenshots/hibp-error.png)
+
+**`lib/auth.ts` – Rate Limiting auf Login:**
+
+```typescript
+if (!rateLimit(`login:${credentials.email}`, 10, 60_000)) {
+  throw new Error('RATE_LIMITED');
+}
+```
+
+![Rate Limiting beim Login](screenshots/login_rate_limit.png)
+
+**2FA-Login Flow:**
+
+```typescript
+if (user.twoFactorEnabled) {
+  if (!credentials.twoFactorCode) throw new Error('2FA_REQUIRED');
+  const codeValid = await verifyTwoFactorCode(user.id, credentials.twoFactorCode);
+  if (!codeValid) throw new Error('2FA_INVALID');
+}
+```
+
+![2FA Code-Eingabe beim Login](screenshots/2fa-lgoin.png)
+
+![2FA in den Security-Einstellungen](screenshots/2fa-settings.png)
 
 **`lib/auth.ts` – sichere Session-Cookies:**
 
@@ -274,17 +391,6 @@ cookies: {
 },
 ```
 
-**`lib/rateLimit.ts` – Rate Limiter:**
-
-```typescript
-export function rateLimit(ip: string, limit = 5, windowMs = 60_000): boolean {
-  // Max. 5 Anfragen pro IP pro Minute
-  if (entry.count >= limit) return false;
-  entry.count++;
-  return true;
-}
-```
-
 ---
 
 ### 5.4 A03:2021 – Injection
@@ -298,11 +404,42 @@ Ohne Schutzmassnahmen könnten Angreifer über Formularfelder SQL-Befehle einsch
 | Massnahme | Beschreibung |
 |---|---|
 | **Prisma ORM** | Alle Datenbankzugriffe laufen über Prisma mit parametrisierten Queries. Kein manuelles SQL möglich. |
-| **Zod Input-Validierung** | Alle API-Eingaben werden vor der Verarbeitung serverseitig validiert und abgelehnt, wenn sie nicht dem Schema entsprechen. |
-| **React HTML-Escaping** | React escaped alle Variablen in JSX automatisch, was XSS-Angriffe über Tfeet-Inhalte verhindert. |
-| **Security Headers** | `X-XSS-Protection` und `X-Content-Type-Options` als zusätzliche Schutzschicht im Browser. |
+| **Zod Input-Validierung** | Alle API-Eingaben werden vor der Verarbeitung serverseitig validiert. |
+| **React HTML-Escaping** | React escaped alle Variablen in JSX automatisch — die primäre XSS-Verteidigung. |
+| **Nonce-basierte CSP** | Pro Request wird ein einzigartiger Nonce generiert. Nur Scripts mit diesem Nonce dürfen ausgeführt werden. Inline-Scripts ohne Nonce und externe Script-URLs werden blockiert. |
+| **Weitere Security Headers** | `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`. |
 
 #### Nachweis der Umsetzung
+
+**`middleware.ts` – Nonce-CSP pro Request:**
+
+```typescript
+function generateNonce(): string {
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Buffer.from(bytes).toString('base64');
+}
+
+function buildCSP(nonce: string): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "connect-src 'self' https://api.pwnedpasswords.com",
+  ].join('; ');
+}
+```
+
+Mit dieser Nonce-CSP sind die klassischen XSS-Angriffsvektoren blockiert:
+
+| Angriffsvektor | Ohne CSP | Mit Nonce-CSP |
+|---|---|---|
+| Inline-Script-Injection (`<script>alert(1)</script>`) | ❌ möglich | ✅ blockiert |
+| Externe Script-URL (`<script src="https://evil.com/xss.js">`) | ❌ möglich | ✅ blockiert |
+| DOM-XSS im eigenen Code | ❌ möglich | ❌ nicht durch CSP abgedeckt |
+
+> **Hinweis:** CSP ist eine Defense-in-Depth-Massnahme. DOM-XSS im eigenen Code wird primär durch Reacts automatisches HTML-Escaping verhindert. CSP ist die zweite Verteidigungslinie, falls diese erste versagt.
 
 **`lib/validations.ts` – Zod Schema für Tweets:**
 
@@ -315,63 +452,51 @@ export const tweetSchema = z.object({
 });
 ```
 
-**`app/api/tweets/route.ts` – Validierung vor Datenbankzugriff:**
-
-```typescript
-const result = tweetSchema.safeParse(body);
-if (!result.success) {
-  return NextResponse.json({ error: result.error.flatten() }, { status: 400 });
-}
-
-// Erst nach erfolgreicher Validierung in die Datenbank schreiben
-const tweet = await prisma.tweet.create({
-  data: { content: result.data.content, authorId: session.user.id },
-});
-```
-
-**`next.config.js` – Security Headers:**
-
-```javascript
-{ key: 'X-Content-Type-Options', value: 'nosniff' },
-{ key: 'X-Frame-Options', value: 'DENY' },
-{ key: 'X-XSS-Protection', value: '1; mode=block' },
-```
-
-Prisma verwendet intern parametrisierte Queries. Ein Angriff wie:
+Prisma verhindert SQL-Injection durch parametrisierte Queries. Ein Angriff wie:
 ```
 content: "'; DROP TABLE tweets; --"
 ```
-wird von Prisma als normaler String behandelt und in der Datenbank gespeichert – nie als SQL-Befehl ausgeführt.
+wird als normaler String gespeichert — nie als SQL-Befehl ausgeführt.
+
+![Security Headers im Browser](screenshots/csp.png)
 
 ---
 
 ### 5.5 Gesamtqualität Security
 
-Die Sicherheitsmassnahmen in Tfitter greifen auf mehreren Ebenen ineinander und bilden ein konsistentes Sicherheitskonzept:
+Die Sicherheitsmassnahmen in Tfitter greifen auf mehreren Ebenen ineinander:
 
 ```
 Anfrage
   │
   ▼
-Middleware (A01) ──── Nicht eingeloggt? → Redirect zu /login
+Nonce-CSP (A03:2021) ──── Browser blockiert Scripts ohne Nonce
   │
   ▼
-Rate Limiter (A07) ── Zu viele Anfragen? → 429
+Middleware (A01) ──────── Nicht eingeloggt? → Redirect zu /login
   │
   ▼
-Zod Validierung (A03:2021) ── Ungültige Daten? → 400
+Rate Limiter (A07) ─────── Zu viele Anfragen? → 429
   │
   ▼
-Session-Check (A01) ── Kein gültiger Token? → 401
+Zod Validierung (A03:2021) Ungültige Daten? → 400
   │
   ▼
-Ownership-Check (A01) ── Fremde Ressource? → 403
+Session-Check (A01) ────── Kein gültiger Token? → 401
   │
   ▼
-Prisma ORM (A03:2021) ── Parametrisierte Query → Datenbank
+2FA-Check (A07) ─────────── Code fehlt/ungültig? → Fehler
+  │
+  ▼
+Ownership-Check (A01) ──── Fremde Ressource? → 403
+  │
+  ▼
+Prisma ORM (A03:2021) ──── Parametrisierte Query → Datenbank
 ```
 
-Die Abhängigkeiten werden durch Dependabot (A03:2025) laufend auf Sicherheitslücken geprüft. Security Headers in `next.config.js` schützen zusätzlich auf Browser-Ebene. Passwort-Hashes gelangen durch konsequentes Prisma-`select` nie in API-Responses.
+**Dependabot** (A03:2025) prüft Abhängigkeiten wöchentlich, **`npm audit`** läuft automatisch in der CI. Passwörter werden mit **bcrypt** (Kostenfaktor 12) gehasht und gegen die **HaveIBeenPwned-Datenbank** geprüft. Session-Tokens sind durch **httpOnly-Cookies** vor JavaScript-Zugriff geschützt.
+
+![Profil-Seite](screenshots/profil.png)
 
 ---
 
@@ -382,7 +507,7 @@ Die Abhängigkeiten werden durch Dependabot (A03:2025) laufend auf Sicherheitsl�
 | Name | GitHub |
 |---|---|
 | Dominick Schustereit de la Rosa | Domi261 |
-| Rejhan Kjerimi | rejhankjerimi |
+| Rejhan Kjerimi | RejhanDev |
 
 ### Aufgabenverteilung
 
@@ -391,15 +516,39 @@ Die Abhängigkeiten werden durch Dependabot (A03:2025) laufend auf Sicherheitsl�
 | Projekt-Setup & Template | Dominick |
 | Datenbankschema (Prisma) | Rejhan |
 | Authentifizierung (NextAuth, bcrypt) | Rejhan |
+| E-Mail-System (Resend, React Email) | Rejhan |
+| E-Mail-Verifizierung & Passwort-Reset | Rejhan |
+| Zwei-Faktor-Authentifizierung (2FA) | Rejhan |
+| Nonce-basierte CSP in Middleware | Rejhan |
 | API Routes (Tweets, Likes, Follow) | Rejhan |
 | Middleware & Zugriffskontrolle | Dominick |
-| Rate Limiting | Dominick |
+| Rate Limiting (Login, Register, Tweets) | Dominick |
+| HIBP Pwned Password Check | Dominick |
+| Passwort-Policy & Stärke-Anzeige | Dominick |
 | Security Headers | Dominick |
+| CI/CD Pipeline & Dependabot | Dominick |
 | Railway Deployment | Rejhan |
 | Dokumentation | Dominick |
 
 ### Vorgehen
 
-Das Projekt wurde iterativ entwickelt. In der ersten Woche wurden Projekt-Setup und Authentifizierung umgesetzt. In den folgenden Wochen kamen Core Features (Tfeets, Feed, Likes) und Social Features (Follow, Profile) dazu. In der letzten Phase wurde der Fokus auf Security Hardening (Middleware, Rate Limiting, Security Headers) und Deployment auf Railway gelegt.
+Das Projekt wurde iterativ entwickelt. In der ersten Woche wurden Projekt-Setup und Authentifizierung umgesetzt. In den folgenden Wochen kamen Core Features (Tfeets, Feed, Likes) und Social Features (Follow, Profile) dazu. Parallel dazu wurde das E-Mail-System mit Verifizierung, Passwort-Reset und 2FA implementiert. In der letzten Phase wurde der Fokus auf Security Hardening (Rate Limiting, HIBP-Check, Nonce-CSP, CI-Pipeline, Dependabot) und die Dokumentation gelegt.
 
-Die Zusammenarbeit erfolgte über GitHub. Commits beider Teammitglieder sind in der Commit-History des Repositories sichtbar.
+Die Zusammenarbeit erfolgte über GitHub. Commits beider Teammitglieder sind in der Commit-History sichtbar.
+
+---
+
+## 7. Quellen
+
+| Quelle | Link |
+|---|---|
+| OWASP Top 10 (2021) | https://owasp.org/www-project-top-ten/ |
+| OWASP A01 – Broken Access Control | https://owasp.org/Top10/A01_2021-Broken_Access_Control/ |
+| OWASP A03 – Injection | https://owasp.org/Top10/A03_2021-Injection/ |
+| OWASP A07 – Authentication Failures | https://owasp.org/Top10/A07_2021-Identification_and_Authentication_Failures/ |
+| OWASP A03:2025 – Software Supply Chain | https://owasp.org/www-project-top-ten/ |
+| HaveIBeenPwned API | https://haveibeenpwned.com/API/v3 |
+| Next.js Security Headers | https://nextjs.org/docs/app/building-your-application/configuring/content-security-policy |
+| NextAuth.js Dokumentation | https://next-auth.js.org/ |
+| Prisma ORM Dokumentation | https://www.prisma.io/docs |
+| bcrypt Dokumentation | https://www.npmjs.com/package/bcryptjs |

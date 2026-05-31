@@ -83,13 +83,13 @@ textarea, input { font-family: inherit; }
 .landing-icon {
   width: 64px;
   height: 64px;
-  background: var(--accent);
+  background: #fff;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 1.5rem;
-  box-shadow: 0 0 40px rgba(29, 155, 240, 0.35);
+  box-shadow: 0 0 40px rgba(255, 255, 255, 0.35);
 }
 .landing-icon svg {
   width: 34px;

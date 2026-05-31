@@ -35,6 +35,8 @@ Unter `/profile/[username]` siehst du das öffentliche Profil eines Nutzers. In 
 
 ![Profil](doc/screenshots/profil.png)
 
+![Einstellungen](doc/screenshots/settings.png)
+
 ---
 
 ## Dokumentation

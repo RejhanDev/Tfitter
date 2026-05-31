@@ -3,6 +3,7 @@ import CredentialsProvider from 'next-auth/providers/credentials';
 import bcrypt from 'bcryptjs';
 import { prisma } from './prisma';
 import { verifyTwoFactorCode } from './tokens';
+import { rateLimit } from './rateLimit';
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -11,6 +12,10 @@ export const authOptions: NextAuthOptions = {
       credentials: { email: {}, password: {}, twoFactorCode: {} },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
+        // OWASP A07: Rate Limiting auf Login – max. 10 Versuche pro Email pro Minute
+        if (!rateLimit(`login:${credentials.email}`, 10, 60_000)) {
+          throw new Error('RATE_LIMITED');
+        }
         const user = await prisma.user.findUnique({ where: { email: credentials.email } });
         if (!user) return null;
         const valid = await bcrypt.compare(credentials.password, user.passwordHash);

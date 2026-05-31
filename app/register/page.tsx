@@ -47,7 +47,7 @@ export default function RegisterPage() {
       });
 
       if (res.status === 201) {
-        router.push('/login?registered=1');
+        router.push(`/check-your-email?email=${encodeURIComponent(email)}`);
         return;
       }
 

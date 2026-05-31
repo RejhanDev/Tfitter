@@ -950,6 +950,154 @@ textarea, input { font-family: inherit; }
   line-height: 1.55;
 }
 
+/* ===== LOGIN UNVERIFIED BANNER ===== */
+.login-unverified {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.75rem 0.875rem;
+  background: rgba(29, 155, 240, 0.08);
+  border: 1px solid rgba(29, 155, 240, 0.25);
+  border-radius: var(--radius-sm);
+  color: var(--accent);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.login-unverified svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+}
+.login-unverified a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+/* ===== EMAIL VERIFICATION PAGES ===== */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-7px); }
+}
+
+.email-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  border: 1px solid rgba(29, 155, 240, 0.2);
+  margin: 0 auto 1.5rem;
+  box-shadow: 0 0 36px rgba(29, 155, 240, 0.2);
+  animation: float 3s ease-in-out infinite;
+}
+.email-icon-wrap svg {
+  width: 36px;
+  height: 36px;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .email-icon-wrap { animation: none; }
+}
+
+.verify-email-highlight {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
+.btn-resend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition), border-color var(--transition);
+}
+.btn-resend:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--text-secondary);
+}
+.btn-resend:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.resend-timer {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 0.25rem;
+}
+
+.verify-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+.verify-divider::before,
+.verify-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.verify-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  margin: 0 auto 1.5rem;
+}
+.verify-state-icon svg {
+  width: 36px;
+  height: 36px;
+}
+.verify-state-icon-loading { background: rgba(255, 255, 255, 0.06); }
+.verify-state-icon-success { background: rgba(0, 186, 124, 0.12); border: 1px solid rgba(0, 186, 124, 0.2); }
+.verify-state-icon-error   { background: var(--error-bg); border: 1px solid var(--error-border); }
+
+.verify-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.verify-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+
+.verify-body {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 640px) {
   .auth-card { padding: 1.5rem; }

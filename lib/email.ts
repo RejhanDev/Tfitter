@@ -18,7 +18,7 @@ function getErrorMessage(error: unknown): string {
 }
 
 export async function sendVerificationEmail(to: string, token: string, username?: string) {
-  const url = `${BASE_URL}/api/auth/verify-email?token=${token}`;
+  const url = `${BASE_URL}/verify-email?token=${token}`;
   const html = await render(VerifyEmail({ verificationUrl: url, username }));
   const { data, error } = await resend.emails.send({
     from: FROM,

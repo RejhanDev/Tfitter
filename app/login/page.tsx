@@ -10,17 +10,21 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [unverified, setUnverified] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError('');
+    setUnverified(false);
     setLoading(true);
 
     const result = await signIn('credentials', { email, password, redirect: false });
     setLoading(false);
 
-    if (result?.error) {
+    if (result?.error === 'EMAIL_NOT_VERIFIED') {
+      setUnverified(true);
+    } else if (result?.error) {
       setError('E-Mail oder Passwort falsch. Bitte erneut versuchen.');
     } else {
       router.push('/feed');
@@ -94,6 +98,21 @@ export default function LoginPage() {
               <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
             </svg>
             {error}
+          </div>
+        )}
+
+        {unverified && (
+          <div className="login-unverified" role="alert">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+              <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+            </svg>
+            <span>
+              Bitte bestätige zuerst deine E-Mail-Adresse.{' '}
+              <Link href={`/check-your-email?email=${encodeURIComponent(email)}`}>
+                E-Mail erneut senden
+              </Link>
+            </span>
           </div>
         )}
 

@@ -19,9 +19,11 @@ services:
     depends_on:
       - db
     environment:
-      DATABASE_URL: postgresql://tfitter:tfitter@db:5432/tfitter
-      NEXTAUTH_SECRET: gK7V18fHQRmpO2np/IbzJOXzUj/VJdUXF3mfchvTiNE=
-      NEXTAUTH_URL: http://localhost:3000
+      DATABASE_URL: ${DATABASE_URL}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET}
+      NEXTAUTH_URL: ${NEXTAUTH_URL}
+      RESEND_API_KEY: ${RESEND_API_KEY}
+      EMAIL_FROM: ${EMAIL_FROM}
       PORT: 3000
     ports:
       - "3000:3000"

@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import './globals.css';
 import Providers from './Providers';
 
@@ -6,7 +7,9 @@ export const metadata = {
   description: 'Die sichere Social-Media-App.',
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await headers(); // Next.js liest x-nonce und setzt Nonce auf generierte <script>-Tags
+
   return (
     <html lang="de">
       <body>

@@ -690,7 +690,7 @@ Am 29. und 30. Mai wurde das E-Mail-System mit Resend und React Email aufgebaut,
 
 #### Woche 6 – KW 23 (31.05.2026): Security Hardening, 2FA, CSP & Dokumentation
 
-Der letzte Entwicklungstag war der intensivste: Alle wesentlichen Sicherheitsmassnahmen wurden implementiert und verfeinert. E-Mail-Verifizierung beim Signup, die komplette Settings-Seite (Account + Security), Zwei-Faktor-Authentifizierung via E-Mail-OTP, Rate Limiting auf Login und Tweets, die CI/CD-Pipeline mit `npm audit` und Dependabot, sowie die Content Security Policy – zunächst mit `unsafe-inline`, dann schrittweise zu einer vollständig nonce-basierten CSP verschärft. Abschliessend wurden das README, die Dokumentation und alle Screenshots finalisiert.
+Der letzte Entwicklungstag war der intensivste: Alle wesentlichen Sicherheitsmassnahmen wurden implementiert und verfeinert. E-Mail-Verifizierung beim Signup, die komplette Settings-Seite (Account + Security), Zwei-Faktor-Authentifizierung via E-Mail-OTP, Rate Limiting auf Login und Tweets, die CI/CD-Pipeline mit `npm audit` und Dependabot, sowie die Content Security Policy – zunächst mit `unsafe-inline`, dann schrittweise zu einer vollständig nonce-basierten CSP verschärft. Authentifizierungsprüfungen für Settings- und Tweet-Routes wurden verbessert, hartcodierte Secrets aus der Docker-Konfiguration entfernt, die lokale Entwicklungsdokumentation ergänzt und die Codestruktur final refaktoriert. Abschliessend wurden das README, die Dokumentation und alle Screenshots finalisiert.
 
 | Datum | Commit | Beschreibung |
 |---|---|---|
@@ -715,6 +715,15 @@ Der letzte Entwicklungstag war der intensivste: Alle wesentlichen Sicherheitsmas
 | 31.05.2026 | `d06160b` | Dokumentation und README mit Screenshots, Quellen und korrekter Struktur aktualisiert |
 | 31.05.2026 | `3eb6f28` | Codestruktur refaktoriert und UI überarbeitet |
 | 31.05.2026 | `a60af73` | CSP-Code-Snippet in Docs an tatsächlichen Nonce-Style-Src angepasst |
+| 31.05.2026 | `66a9639` | Wochenplan aktualisiert |
+| 31.05.2026 | `c91f847` | Authentifizierungsprüfungen für Settings- und Tweet-Routes verbessert, Dokumentation aktualisiert |
+| 31.05.2026 | `57e4f95` | Hartcodierte Secrets aus `docker-compose` entfernt |
+| 31.05.2026 | `2c1203d` | Lokale Entwicklungsanleitung (Abschnitt 4.2) ergänzt |
+| 31.05.2026 | `b6ddc4d` | Dokumentation für lokale Tests aktualisiert |
+| 31.05.2026 | `3a36549` | Refactor der Codestruktur zurückgesetzt (Revert) |
+| 31.05.2026 | `c422a60` | Refactor und UI-Überarbeitung erneut eingespielt (Reapply) |
+| 31.05.2026 | `950fb95` | Root-Layout auf dynamisches Rendering für CSP-Nonce-Injection umgestellt |
+| 31.05.2026 | *(ausstehend)* | **Final Commit** – Rejhan Kerimi |
 
 ---
 

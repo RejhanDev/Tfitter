@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { signOut } from 'next-auth/react';
 
 interface TwoFactorFormProps {
   initialEnabled: boolean;
@@ -63,11 +64,7 @@ export function TwoFactorForm({ initialEnabled }: TwoFactorFormProps) {
         body: JSON.stringify({ code }),
       });
       if (res.ok) {
-        setEnabled(true);
-        setState('idle');
-        setCode('');
-        setSuccessMsg('Zwei-Faktor-Authentifizierung wurde aktiviert.');
-        setTimeout(() => setSuccessMsg(''), 6000);
+        await signOut({ callbackUrl: '/login' });
       } else {
         const data = await res.json();
         setError(data.error ?? 'Ungültiger Code.');

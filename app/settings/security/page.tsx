@@ -1,4 +1,5 @@
 import { ChangePasswordForm } from './ChangePasswordForm';
+import { ChangeEmailForm } from './ChangeEmailForm';
 
 export const metadata = { title: 'Sicherheit · Einstellungen · Tfitter' };
 
@@ -10,6 +11,11 @@ export default function SecuritySettingsPage() {
         <p className="settings-section-desc">
           Schütze dein Konto mit einem starken Passwort und verwalte deine aktiven Sitzungen.
         </p>
+      </div>
+
+      <div className="settings-group">
+        <p className="settings-group-label">E-Mail-Adresse</p>
+        <ChangeEmailForm />
       </div>
 
       <div className="settings-group">

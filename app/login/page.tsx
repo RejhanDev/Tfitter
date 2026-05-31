@@ -16,6 +16,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [unverified, setUnverified] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resendLoading, setResendLoading] = useState(false);
   const codeInputRef = useRef<HTMLInputElement>(null);
 
   async function handleCredentialsSubmit(e: FormEvent<HTMLFormElement>) {
@@ -65,7 +66,7 @@ export default function LoginPage() {
     setLoading(false);
 
     if (result?.error === '2FA_INVALID') {
-      setError('Ungültiger oder abgelaufener Code. Bitte erneut versuchen.');
+      setError('Ungültiger oder abgelaufener Code. Fordere einen neuen Code an.');
       setTwoFactorCode('');
     } else if (result?.error) {
       setError('Anmeldung fehlgeschlagen. Bitte von vorne beginnen.');
@@ -79,6 +80,27 @@ export default function LoginPage() {
   function handleCodeInput(e: React.ChangeEvent<HTMLInputElement>) {
     const val = e.target.value.replace(/\D/g, '').slice(0, 6);
     setTwoFactorCode(val);
+  }
+
+  async function handleResendCode() {
+    setError('');
+    setTwoFactorCode('');
+    setResendLoading(true);
+    try {
+      const res = await fetch('/api/auth/2fa/send-login-code', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!res.ok) {
+        setError('Code konnte nicht gesendet werden. Bitte erneut versuchen.');
+      }
+    } catch {
+      setError('Netzwerkfehler. Bitte erneut versuchen.');
+    } finally {
+      setResendLoading(false);
+      setTimeout(() => codeInputRef.current?.focus(), 50);
+    }
   }
 
   function handleBackToCredentials() {
@@ -199,6 +221,15 @@ export default function LoginPage() {
                 )}
               </button>
             </form>
+
+            <button
+              type="button"
+              className="tfa-resend-btn"
+              onClick={handleResendCode}
+              disabled={resendLoading || loading}
+            >
+              {resendLoading ? 'Code wird gesendet…' : 'Neuen Code senden'}
+            </button>
 
             <button
               type="button"

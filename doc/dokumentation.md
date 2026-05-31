@@ -532,9 +532,97 @@ Prisma ORM (A03:2021) ──── Parametrisierte Query → Datenbank
 
 ### Vorgehen
 
-Das Projekt wurde iterativ entwickelt. In der ersten Woche wurden Projekt-Setup und Authentifizierung umgesetzt. In den folgenden Wochen kamen Core Features (Tfeets, Feed, Likes) und Social Features (Follow, Profile) dazu. Parallel dazu wurde das E-Mail-System mit Verifizierung, Passwort-Reset und 2FA implementiert. In der letzten Phase wurde der Fokus auf Security Hardening (Rate Limiting, HIBP-Check, Nonce-CSP, CI-Pipeline, Dependabot) und die Dokumentation gelegt.
+Das Projekt wurde iterativ in mehreren Entwicklungsphasen umgesetzt. Nachfolgend ist der Verlauf der Entwicklung anhand der tatsächlichen Commit-History beschrieben.
 
-Die Zusammenarbeit erfolgte über GitHub. Commits beider Teammitglieder sind in der Commit-History sichtbar.
+---
+
+#### Woche 1 – KW 19 (04.05. – 10.05.2026): Projektsetup & Datenbankschema
+
+In der ersten Woche wurde das Fundament des Projekts gelegt. Das GitHub-Repository wurde erstellt und das Next.js-Projekt aufgesetzt. Prisma ORM wurde eingerichtet und das initiale Datenbankschema mit den Modellen `User`, `Tweet`, `Like` und `Follow` definiert. Ausserdem wurde der `package-lock.json` direkt von Beginn an committed, um die Abhängigkeiten für die Supply Chain Security zu fixieren.
+
+| Datum | Commit | Beschreibung |
+|---|---|---|
+| 04.05.2026 | `2d67258` | Initial commit – GitHub-Repository erstellt |
+| 07.05.2026 | `06f0d38` | Initial setup – Next.js-Projektstruktur aufgebaut |
+| 08.05.2026 | `4f6b649` | `package-lock.json` committed (Supply Chain Security) |
+| 08.05.2026 | `f359be6` | Prisma-Setup mit initialem Schema und Konfigurationsdateien |
+
+---
+
+#### Woche 2–3 – KW 20–21 (11.05. – 24.05.2026): Konzept- und Planungsphase
+
+In diesen zwei Wochen fanden keine Commits statt. Die Zeit wurde für die konzeptionelle Planung des Projekts genutzt: Definition der zu implementierenden OWASP-Kategorien, Festlegung des Tech Stacks, Aufgabenverteilung im Team und Planung der Sicherheitsmassnahmen.
+
+---
+
+#### Woche 4 – KW 22 (25.05. – 28.05.2026): Core Backend, Authentifizierung & Deployment
+
+Ab dem 27. Mai begann die intensive Entwicklungsphase. In kurzer Zeit wurde das gesamte Backend-Grundgerüst umgesetzt: NextAuth.js für Session-Management, bcrypt für Passwort-Hashing, alle API Routes für Tweets, Likes und Follow sowie der erste Deployment-Versuch auf Railway mit Docker.
+
+| Datum | Commit | Beschreibung |
+|---|---|---|
+| 27.05.2026 | `94af111` | Initial commit des funktionsfähigen App-Grundgerüsts |
+| 27.05.2026 | `b0b614f` | Main-Branch für Push vorbereitet |
+| 27.05.2026 | `80c07f1` | Backend-Fehler behoben |
+| 27.05.2026 | `88d7f6f` | Weitere Backend-Probleme behoben |
+| 27.05.2026 | `96f14be` | Railway-Deployment-Konfiguration ergänzt |
+| 27.05.2026 | `da69be0` | `Dockerfile` für Railway-Deployment erstellt |
+| 28.05.2026 | `35ea363` | Railway-Deployment-Absturz behoben |
+
+---
+
+#### Woche 5 – KW 22/23 (29.05. – 30.05.2026): E-Mail-System, Frontend & Passwort-Reset
+
+Am 29. und 30. Mai wurde das E-Mail-System mit Resend und React Email aufgebaut, inklusive typisierter E-Mail-Templates für Verifizierung, Passwort-Reset und 2FA-Codes. Gleichzeitig wurden das Frontend-Design überarbeitet, Bugs bei Like- und Follow-Buttons mit optimistischen UI-Updates behoben und die Passwort-Reset-Funktion mit vollständigem Flow (Forgot Password → Reset Link → Neues Passwort) implementiert. Mehrere Railway-Deployment-Fixes (ARG-Deklarationen im Dockerfile, Prisma-Konfigurationsfix) wurden über Pull Requests eingespielt.
+
+| Datum | Commit | Beschreibung |
+|---|---|---|
+| 29.05.2026 | `d3d35d0` | Frontend-Design überarbeitet |
+| 29.05.2026 | `e581789` | Like-Button-Bug + optimistische Updates behoben |
+| 29.05.2026 | `4d8bb14` | Follow-Button-Bug + optimistische Updates behoben |
+| 29.05.2026 | `3e0abd1` | E-Mail-System mit Resend + React Email Templates implementiert |
+| 29.05.2026 | `c910c77` | Env-Var-Validierung beim Start + Resend-Client extrahiert |
+| 29.05.2026 | `5a877ec` | `.env.example` für Build-Zeit-Env-Vars ergänzt |
+| 29.05.2026 | `33b745b` | `prisma.config.ts` entfernt (inkompatibel mit Prisma v5) |
+| 29.05.2026 | `3e438c9` | `ARG`-Deklarationen im Dockerfile für Env-Vars vor `next build` ergänzt |
+| 30.05.2026 | `ae3726a` | Forgot-Password-Seite + Reset-Link beim Login implementiert |
+| 30.05.2026 | `0312827` | E-Mail-Existenzprüfung vor dem Versand des Reset-Links |
+| 30.05.2026 | `9e16296` | Resend-Fehler im Passwort-Reset-Flow sichtbar gemacht |
+| 30.05.2026 | `51a3ea8` | E-Mail-Templates für Resend SDK v6 zu HTML vorgerendert |
+
+---
+
+#### Woche 6 – KW 23 (31.05.2026): Security Hardening, 2FA, CSP & Dokumentation
+
+Der letzte Entwicklungstag war der intensivste: Alle wesentlichen Sicherheitsmassnahmen wurden implementiert und verfeinert. E-Mail-Verifizierung beim Signup, die komplette Settings-Seite (Account + Security), Zwei-Faktor-Authentifizierung via E-Mail-OTP, Rate Limiting auf Login und Tweets, die CI/CD-Pipeline mit `npm audit` und Dependabot, sowie die Content Security Policy – zunächst mit `unsafe-inline`, dann schrittweise zu einer vollständig nonce-basierten CSP verschärft. Abschliessend wurden das README, die Dokumentation und alle Screenshots finalisiert.
+
+| Datum | Commit | Beschreibung |
+|---|---|---|
+| 31.05.2026 | `39da2b1` | E-Mail-Verifizierung beim Signup implementiert |
+| 31.05.2026 | `e02129c` | Settings-Seite mit Account- und Security-Tabs erstellt |
+| 31.05.2026 | `266baa2` | Profil-Bearbeitung in Account-Settings |
+| 31.05.2026 | `c01eb37` | Passwort-Änderungsformular in Security-Settings |
+| 31.05.2026 | `b764b10` | E-Mail-Änderungsformular in Security-Settings |
+| 31.05.2026 | `a4a62ef` | Zwei-Faktor-Authentifizierung (2FA) via E-Mail-OTP implementiert |
+| 31.05.2026 | `38a5bfe` | 2FA-Bugs behoben |
+| 31.05.2026 | `6466cb7` | Dependabot + CI-Workflow für Supply Chain Security ergänzt |
+| 31.05.2026 | `0e16e96` | CI auf Main-Branch beschränkt |
+| 31.05.2026 | `12ecd04` | Audit-Level auf `critical` gesenkt |
+| 31.05.2026 | `1ec4a3a` | Rate Limiting auf Login und Tweet-POST implementiert (A07:2021) |
+| 31.05.2026 | `b8c89c8` | Tweet-Rate-Limit auf 5 pro Minute gesenkt |
+| 31.05.2026 | `562f993` | Content-Security-Policy-Header hinzugefügt (A03:2021) |
+| 31.05.2026 | `fd93324` | HIBP-API in CSP erlaubt + Fetch-Cache für Pwned-Check deaktiviert |
+| 31.05.2026 | `0623c91` | CSP von `unsafe-inline`/`unsafe-eval` auf Nonce-basiert verschärft |
+| 31.05.2026 | `3aae67a` | CSP um `style-src` Nonce ergänzt + `Strict-Transport-Security`-Header |
+| 31.05.2026 | `6609f11` | Eigenes SVG-Logo auf allen Seiten eingesetzt |
+| 31.05.2026 | `9734251` | Screenshots für README erstellt |
+| 31.05.2026 | `d06160b` | Dokumentation und README mit Screenshots, Quellen und korrekter Struktur aktualisiert |
+| 31.05.2026 | `3eb6f28` | Codestruktur refaktoriert und UI überarbeitet |
+| 31.05.2026 | `a60af73` | CSP-Code-Snippet in Docs an tatsächlichen Nonce-Style-Src angepasst |
+
+---
+
+Die Zusammenarbeit erfolgte über GitHub mit Feature-Branches und Pull Requests. Commits beider Teammitglieder sind in der Commit-History sichtbar.
 
 ---
 

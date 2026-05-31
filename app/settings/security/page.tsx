@@ -1,3 +1,5 @@
+import { ChangePasswordForm } from './ChangePasswordForm';
+
 export const metadata = { title: 'Sicherheit · Einstellungen · Tfitter' };
 
 export default function SecuritySettingsPage() {
@@ -12,15 +14,7 @@ export default function SecuritySettingsPage() {
 
       <div className="settings-group">
         <p className="settings-group-label">Passwort</p>
-        <div className="settings-card">
-          <div className="settings-row">
-            <div>
-              <span className="settings-row-label">Passwort ändern</span>
-              <span className="settings-row-hint">Wähle ein starkes, einzigartiges Passwort.</span>
-            </div>
-            <span className="settings-row-value">—</span>
-          </div>
-        </div>
+        <ChangePasswordForm />
       </div>
 
       <div className="settings-group">

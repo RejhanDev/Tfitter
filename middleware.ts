@@ -23,8 +23,10 @@ function buildCSP(nonce: string): string {
 function requiresAuth(pathname: string): boolean {
   if (pathname === '/feed') return true;
   if (pathname.startsWith('/profile')) return true;
+  if (pathname.startsWith('/settings')) return true;
   if (pathname.startsWith('/api/likes/')) return true;
   if (pathname.startsWith('/api/users/') && pathname.endsWith('/follow')) return true;
+  if (pathname.startsWith('/api/tweets')) return true;
   return false;
 }
 

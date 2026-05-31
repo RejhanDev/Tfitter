@@ -74,15 +74,92 @@ Das Ziel von Tfitter ist nicht ein maximaler Funktionsumfang, sondern die prakti
 
 ### 4.1 Deployment
 
-Die App ist auf Railway deployed und unter https://tfitter-production.up.railway.app öffentlich erreichbar. Railway baut die App automatisch aus dem `Dockerfile` bei jedem Push auf `main` und stellt die Umgebungsvariablen (`DATABASE_URL`, `NEXTAUTH_SECRET`, `RESEND_API_KEY`) als Secrets bereit.
+Die App ist auf Railway deployed und unter https://tfitter-production.up.railway.app öffentlich erreichbar. Railway baut die App automatisch aus dem `Dockerfile` bei jedem Push auf `main` und stellt die Umgebungsvariablen (`DATABASE_URL`, `NEXTAUTH_SECRET`, `RESEND_API_KEY`) als Secrets bereit. Die `docker-compose.yml` wird von Railway nicht verwendet.
+
+---
+
+### 4.2 Lokale Entwicklung
+
+#### Voraussetzungen
+
+| Tool | Zweck |
+|---|---|
+| **Node.js** (v18+) | App lokal ausführen |
+| **Docker** | PostgreSQL-Datenbank lokal betreiben |
+
+#### Erste Einrichtung
+
+**1. Repository klonen**
 
 ```bash
-# Lokale Entwicklung
-docker compose up -d db   # PostgreSQL starten
-npm run dev               # Next.js starten (http://localhost:3000)
+git clone https://github.com/RejhanDev/Tfitter.git
+cd Tfitter
 ```
 
-### 4.2 Code-Struktur
+**2. `.env` erstellen**
+
+```bash
+cp .env.example .env
+```
+
+Die `.env` ausfüllen:
+
+```env
+DATABASE_URL=postgresql://tfitter:tfitter@localhost:5432/tfitter
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=        # beliebiger zufälliger String, z.B. mit: openssl rand -base64 32
+RESEND_API_KEY=dummy    # Pflichtfeld – "dummy" reicht, wenn E-Mails lokal nicht getestet werden
+EMAIL_FROM=noreply@tfitter.local
+```
+
+> Die `.env`-Datei ist in `.gitignore` eingetragen und wird nie ins Repository committed.
+
+**3. Dependencies installieren**
+
+```bash
+npm install
+```
+
+**4. Datenbank starten**
+
+```bash
+docker compose up -d db
+```
+
+Nur der `db`-Service (PostgreSQL) wird gestartet — nicht die App. Die App wird direkt lokal ausgeführt, weil so Hot-Reload funktioniert und Code-Änderungen sofort sichtbar sind, ohne das Docker-Image neu bauen zu müssen.
+
+**5. Datenbank-Schema einrichten**
+
+```bash
+npx prisma migrate deploy
+```
+
+Dieser Schritt wird nur beim ersten Mal (oder nach neuen Migrationen) benötigt.
+
+**6. App starten**
+
+```bash
+npm run dev
+```
+
+Die App läuft anschliessend unter http://localhost:3000.
+
+#### Warum nur die DB in Docker?
+
+Die `docker-compose.yml` definiert zwei Services: `db` (PostgreSQL) und `app` (Next.js). Für die lokale Entwicklung wird nur `db` via Docker gestartet; die App läuft direkt mit `npm run dev`.
+
+| Ansatz | Vorteil | Nachteil |
+|---|---|---|
+| Nur `db` in Docker, App lokal | Hot-Reload, schnelle Iteration | `DATABASE_URL` muss `localhost` statt `db` verwenden |
+| Alles in Docker (`docker compose up`) | Exakt wie Produktion | Kein Hot-Reload, Image muss bei jeder Änderung neu gebaut werden |
+
+> Wenn alles in Docker läuft, kommunizieren die Container über das interne Docker-Netzwerk — dort heisst der Datenbank-Host `db`. Von ausserhalb Docker (z.B. `npm run dev`) muss stattdessen `localhost` verwendet werden.
+
+Der `app`-Service in der `docker-compose.yml` bleibt dennoch sinnvoll: Er erlaubt es, den Produktions-Build lokal vollständig zu testen, bevor ein Push auf `main` erfolgt.
+
+---
+
+### 4.3 Code-Struktur
 
 ```
 Tfitter/
